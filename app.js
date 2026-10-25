@@ -1000,7 +1000,7 @@ function startTraining(topic) {
     state.currentTopic = topic;
     state.exerciseSet = generateExerciseSet(topic, 5);
     state.currentIndex = 0;
-    state.currentSessionCorrect = state.currentSessionCorrect || 0;
+    state.currentSessionCorrect = 0;
     state.cleanRunStreak = 0;
     
     // Track tried topics
@@ -1398,7 +1398,8 @@ function finishTraining() {
         <p>Punkte verdient: <strong>${totalPoints}</strong> ⭐</p>${bossDefeated ? '<p>Du hast den Boss-Kampf perfekt gemeistert!</p>' : ''}`
     );
     
-    // Keep session counter for the current browser session so achievements like "Blitzrechner" can unlock naturally.
+    // Reset the session counter so the next training starts cleanly.
+    state.currentSessionCorrect = 0;
     saveState();
     
     showScreen('dashboard');
