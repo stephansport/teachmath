@@ -546,6 +546,14 @@ nav {
     text-align: center;
     margin-bottom: 30px;
     color: var(--text);
+    white-space: pre-line;
+}
+
+/* Lange Text- und Sachaufgaben kleiner und linksbündig */
+.question.question-long {
+    font-size: 1.3rem;
+    line-height: 1.5;
+    text-align: left;
 }
 
 .answer-container {
@@ -562,6 +570,12 @@ nav {
     transition: all 0.3s;
 }
 
+/* Breiter für Größen wie "23 m 38 cm" */
+.answer-input.answer-wide {
+    width: min(380px, 100%);
+    font-size: 1.5rem;
+}
+
 .answer-input:focus {
     outline: none;
     border-color: var(--primary);
@@ -574,6 +588,20 @@ nav {
     gap: 15px;
     max-width: 400px;
     margin: 0 auto;
+}
+
+.answer-choices.answer-choices-long {
+    grid-template-columns: 1fr;
+    max-width: 640px;
+}
+
+.answer-choices-long .choice-btn {
+    font-size: 1.1rem;
+    padding: 14px 18px;
+}
+
+.answer-choices-long .choice-btn:hover {
+    transform: none;
 }
 
 .choice-btn {

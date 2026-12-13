@@ -145,6 +145,29 @@ Zwei feste Sätze mit je 6 Aufgaben wie in der ersten Klassenarbeit der 5. Klass
 
 ---
 
+## 9. Klassenarbeit 2: Größen und Maßstab 📏
+
+108 Aufgaben vom Übungsblatt „Übungen für die KA 2 (2026)“ und aus dem Buch (Kapitel II Messen, S. 63 und S. 65),
+Datei `ka2-aufgaben.js`. Pro Runde kommen 10 Aufgaben; erst wenn alle drankamen, wiederholt sich eine.
+
+| Bereich | Beispiel | Eingabe |
+|---|---|---|
+| Umrechnen in vorgegebene Einheit | `2512 g = ? kg` → 2,512 | Zahl (oder Zahl mit genau dieser Einheit) |
+| Rechnen mit Größen | `9 m 12 cm + 14 m 26 cm` → 23 m 38 cm | jede passende Schreibweise: `23 m 38 cm`, `2338 cm`, `23,38 m` |
+| Zeitspannen | Abfahrt 8.00, Ankunft 13.55 → 5 h 55 min | `5 h 55 min`, `355 min` oder `5:55` |
+| Uhrzeiten | Abfahrt 9.47 Uhr + 7 h 25 min → 17.12 Uhr | `17:12`, `17.12` oder `17.12 Uhr` |
+| Maßstab | 1 : 10 000, 30 cm auf der Karte → 3 km | Größe |
+| Sachaufgaben | Lastwagen, Euro-Münzen, Flug nach Tokio, Waben, Ponyhof … | Zahl oder Uhrzeit |
+| Größen ordnen | 330 000 mm, 2 km, 3540 m … | Auswahl |
+
+Bei „Gib in der angegebenen Einheit an“ zählt nur die verlangte Einheit – `50 km` als Antwort auf
+`50 km = ? m` ist falsch.
+
+Nicht enthalten, weil sie auf Papier gelöst werden: Achsenspiegelung (Blatt Nr. 10), Balken- und
+Säulendiagramme (S. 63 Nr. 6, S. 65 R2 Nr. 5), Münzwaage (S. 63 Nr. 8), T-Rex (S. 65 R1 Nr. 4).
+
+---
+
 ## 🎯 Themen und Schwierigkeitsstufen
 
 So werden die Aufgaben auf der Startseite gemischt (`topicDifficultyPools` in `app.js`):

@@ -1,1 +1,1 @@
-Version 2.2 - Build 2026-12-13 - Zahleneingabe mit Tausenderpunkten, gemeinsame Abenteuer-Engine, vollständiger Reset, Tests
+Version 2.3 - Build 2026-12-13 - Kachel Vorbereitung Klassenarbeit 2 (Größen und Maßstab), Eingabe von Größen und Uhrzeiten

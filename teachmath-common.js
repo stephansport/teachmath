@@ -8,7 +8,8 @@
         state: 'teachmath_state',             // Fortschritt der Haupt-App (Punkte, Level, Streak …)
         highscores: 'teachmath_highscores',   // Bestenliste Matheaufgaben
         lastActive: 'lastActive',             // letzter aktiver Tag (für den Streak)
-        adventureWins: 'teachmath_adventure_wins' // Anzahl gewonnener Abenteuer (für Erfolge)
+        adventureWins: 'teachmath_adventure_wins', // Anzahl gewonnener Abenteuer (für Erfolge)
+        ka2Queue: 'teachmath_ka2_queue'       // Reihenfolge der Aufgaben „Klassenarbeit 2“
     };
 
     // Alle Abenteuer mit ihren Speicherschlüsseln.

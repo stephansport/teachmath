@@ -94,6 +94,23 @@ section('Zahleneingabe (number-input.js)');
     ['', 'abc', '1,2,3', '12a', '1..2', '.', '-'].forEach(input =>
         check('parseNumber("' + input + '") ist ungültig', Number.isNaN(parseNumber(input)), parseNumber(input)));
     check('numbersEqual(0.1 + 0.2, 0.3)', numbersEqual(0.1 + 0.2, 0.3));
+
+    // Größen
+    const base = (s, unit) => { const q = ctx.TMNumber.parseQuantity(s, unit); return q ? q.value : null; };
+    [
+        ['23 m 38 cm', 'cm', 23380], ['2338', 'cm', 23380], ['23,38 m', 'cm', 23380], ['2,512 kg', 'g', 2512000],
+        ['70 € 3 ct', '€', 7003], ['70,03 €', '€', 7003], ['5,48€', 'ct', 548], ['1 h 20 min', 'min', 4800],
+        ['5:55', 'min', 21300], ['50 000', 'm', 50000000], ['3.000.000', 'mg', 3000000], ['2 km und 200 m', 'm', 2200000],
+        ['10 Stunden 10 Minuten', 'min', 36600], ['1 t 600 kg', 'kg', 1600000000]
+    ].forEach(([input, unit, expected]) =>
+        check('parseQuantity("' + input + '", ' + unit + ')', numbersEqual(base(input, unit), expected), base(input, unit) + ' statt ' + expected));
+    [['23 m 38', 'cm'], ['5 kg 3 m', 'kg'], ['abc', 'm'], ['12 äpfel', 'm'], ['', 'm'], ['5:75', 'min'], ['5:55', 'm']].forEach(([input, unit]) =>
+        check('parseQuantity("' + input + '", ' + unit + ') ist ungültig', base(input, unit) === null, base(input, unit)));
+    // Uhrzeiten
+    [['17:12', 1032], ['17.12', 1032], ['17.12 Uhr', 1032], ['17 Uhr 12', 1032], ['8 Uhr', 480], ['24:40', 40], ['0:40', 40]].forEach(([input, expected]) =>
+        check('parseClock("' + input + '")', ctx.TMNumber.parseClock(input) === expected, ctx.TMNumber.parseClock(input)));
+    ['25:00', '8:7', 'abc', '17:60'].forEach(input =>
+        check('parseClock("' + input + '") ist ungültig', Number.isNaN(ctx.TMNumber.parseClock(input))));
     check('numbersEqual(5, 6) ist falsch', !numbersEqual(5, 6));
     check('numbersEqual(NaN, NaN) ist falsch', !numbersEqual(NaN, NaN));
 }
@@ -127,7 +144,7 @@ function checkTask(label, t, { textKey = 'text', requireInteger = true, TMNumber
 section('Aufgaben-Generatoren der Haupt-App (app.js)');
 {
     const ctx = makeContext();
-    load(ctx, 'number-input.js', 'teachmath-common.js', 'app.js');
+    load(ctx, 'number-input.js', 'teachmath-common.js', 'ka2-aufgaben.js', 'app.js');
     const gens = evalIn(ctx, 'exerciseGenerators');
     const state = evalIn(ctx, 'state');
     const TMNumber = ctx.TMNumber;
@@ -175,7 +192,7 @@ section('Aufgaben-Generatoren der Haupt-App (app.js)');
     console.log('  ' + names.length + ' Generatoren, ' + Object.values(counts).reduce((a, b) => a + b, 0) + ' Aufgaben erzeugt');
 
     // Aufgabensätze für alle Themen
-    const topics = ['mixed', 'addition', 'multiplication', 'conversions', 'geometry', 'advanced', 'wordProblems', 'challenge', 'boss', 'testPrep', 'testPrepPractice'];
+    const topics = ['mixed', 'addition', 'multiplication', 'conversions', 'geometry', 'advanced', 'wordProblems', 'challenge', 'boss', 'testPrep', 'testPrepPractice', 'ka2'];
     ['leicht', 'mittel', 'schwer'].forEach(level => {
         state.currentDifficulty = level;
         topics.forEach(topic => {
@@ -191,6 +208,93 @@ section('Aufgaben-Generatoren der Haupt-App (app.js)');
     Object.values(pools).forEach(p => Object.values(p).forEach(list => list.forEach(n => referenced.add(n))));
     Object.values(diffPools).forEach(list => list.forEach(n => referenced.add(n)));
     referenced.forEach(n => check('Pool-Eintrag "' + n + '" hat einen Generator', typeof gens[n] === 'function'));
+}
+
+// ---------- Klassenarbeit 2 (ka2-aufgaben.js) ----------
+section('Klassenarbeit 2: Größen und Maßstab (ka2-aufgaben.js)');
+{
+    const ctx = makeContext();
+    load(ctx, 'number-input.js', 'teachmath-common.js', 'ka2-aufgaben.js', 'app.js');
+    const T = ctx.TMNumber;
+    const tasks = evalIn(ctx, 'KA2_TASKS');
+    const build = evalIn(ctx, 'buildKa2Exercise');
+    const answerOk = evalIn(ctx, 'checkKa2Answer');
+    const de = n => n.toLocaleString('de-DE', { maximumFractionDigits: 6 });
+    const counts = {};
+    check('Es gibt Aufgaben', tasks.length > 0);
+    const seen = new Set();
+
+    tasks.forEach((t, i) => {
+        const label = 'KA2 #' + (i + 1) + ' (' + t.src + ')';
+        counts[t.kind] = (counts[t.kind] || 0) + 1;
+        check(label + ': Frage ist eindeutig', !seen.has(t.question), t.question);
+        seen.add(t.question);
+        const ex = build(t);
+        check(label + ': hat Frage und Thema', !!ex.question && ex.topic.startsWith('KA 2'));
+        check(label + ': Texte ohne undefined/NaN', !/undefined|NaN/.test([ex.question, ex.hint, ex.solution, ex.display].join(' ')));
+
+        if (ex.type === 'quantity') {
+            const u = ex.targetUnit;
+            check(label + ': Einheit "' + u + '" ist bekannt', !!T.unitInfo(u));
+            // Richtige Antworten
+            check(label + ': "' + de(ex.value) + '" wird akzeptiert', answerOk(ex, de(ex.value)) === true);
+            check(label + ': "' + de(ex.value) + ' ' + u + '" wird akzeptiert', answerOk(ex, de(ex.value) + ' ' + u) === true);
+            // Die angezeigte Lösung passt zum Wert (z. B. "23 m 38 cm" = 2338 cm)
+            const shown = ex.display.split(' (')[0];
+            const q = T.parseQuantity(shown, u);
+            check(label + ': Lösung "' + shown + '" passt zum Wert ' + de(ex.value) + ' ' + u,
+                q && T.numbersEqual(q.value, T.toBase(ex.value, u)), q && q.value);
+            if (ex.anyUnit) check(label + ': Lösung "' + shown + '" wird akzeptiert', answerOk(ex, shown) === true);
+            // Falsche Antworten
+            check(label + ': falscher Wert wird abgelehnt', answerOk(ex, de(ex.value + 1) + ' ' + u) === false);
+            // Bei reinen Umrechnungen "X = ? u" die linke Seite selbst ausrechnen
+            const conv = /^([^=]+?) = \? (\S+)$/.exec(t.question);
+            if (conv && conv[2] === u) {
+                const left = T.parseQuantity(conv[1], u);
+                if (left) {
+                    check(label + ': ' + t.question + ' → ' + de(ex.value) + ' stimmt', T.numbersEqual(left.value, T.toBase(ex.value, u)),
+                        'richtig wäre ' + de(left.value / T.unitInfo(u)[1]));
+                    // In der Ausgangseinheit abschreiben gilt nicht
+                    if (!ex.anyUnit && left.units.some(x => T.unitInfo(x)[1] !== T.unitInfo(u)[1])) {
+                        check(label + ': "' + conv[1] + '" (nicht umgerechnet) wird abgelehnt', answerOk(ex, conv[1]) === false);
+                    }
+                }
+            }
+        } else if (ex.type === 'clock') {
+            check(label + ': "' + ex.time + '" wird akzeptiert', answerOk(ex, ex.time) === true);
+            check(label + ': "' + ex.time.replace(':', '.') + ' Uhr" wird akzeptiert', answerOk(ex, ex.time.replace(':', '.') + ' Uhr') === true);
+            const [h, m] = ex.time.split(':').map(Number);
+            const wrong = h + ':' + String((m + 1) % 60).padStart(2, '0');
+            check(label + ': "' + wrong + '" wird abgelehnt', answerOk(ex, wrong) === false);
+        } else if (ex.type === 'choice') {
+            check(label + ': Lösung ist genau einmal auswählbar', ex.choices.filter(c => c === ex.answer).length === 1, short(ex.choices));
+            check(label + ': Auswahl ohne Doppelte', new Set(ex.choices).size === ex.choices.length);
+            // Größen ordnen: nur die richtige Lösung ist wirklich aufsteigend sortiert
+            if (ex.choices.every(c => c.includes(' < '))) {
+                const sorted = c => {
+                    const vals = c.split(' < ').map(x => { const q = T.parseQuantity(x, 'm'); return q ? q.value : NaN; });
+                    return vals.every((v, k) => !isNaN(v) && (k === 0 || vals[k - 1] < v));
+                };
+                ex.choices.forEach(c => check(label + ': "' + c + '" ist ' + (c === ex.answer ? '' : 'nicht ') + 'aufsteigend',
+                    sorted(c) === (c === ex.answer)));
+            }
+        } else {
+            check(label + ': Antwort ist eine Zahl', Number.isFinite(ex.answer), ex.answer);
+            check(label + ': "' + de(ex.answer) + '" wird gelesen', T.numbersEqual(T.parseNumber(de(ex.answer)), ex.answer));
+            check(label + ': Lösungstext nennt die Antwort', String(ex.display).replace(/[\s.]/g, '').includes(String(ex.answer)), ex.display);
+        }
+    });
+    console.log('  ' + tasks.length + ' Aufgaben: ' + Object.entries(counts).map(([k, v]) => k + ' ' + v).join(', '));
+
+    // Runden: 10 verschiedene Aufgaben, und nach genug Runden kam jede Aufgabe dran
+    const shownQuestions = new Set();
+    const rounds = Math.ceil(tasks.length / 10);
+    for (let r = 0; r < rounds; r++) {
+        const set = ctx.generateExerciseSet('ka2', 10);
+        check('KA2-Runde ' + (r + 1) + ': 10 verschiedene Aufgaben', set.length === 10 && new Set(set.map(e => e.question)).size === 10);
+        set.forEach(e => shownQuestions.add(e.question));
+    }
+    check('KA2: nach ' + rounds + ' Runden kam jede Aufgabe dran', shownQuestions.size === tasks.length, shownQuestions.size + ' von ' + tasks.length);
 }
 
 // ---------- 3. + 4. Erkundungs-Abenteuer ----------

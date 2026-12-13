@@ -15,13 +15,14 @@ Alle Daten bleiben im Browser (`localStorage`).
 ## Inhalt
 
 - **Training** – Grundrechenarten, Rechenregeln, Größen, Geometrie, Sachaufgaben, Knobelaufgaben,
-  Klassenarbeit üben und Boss-Kampf. Alle Aufgabentypen: [AUFGABENTYPEN.md](AUFGABENTYPEN.md)
+  Klassenarbeit 1 und 2 üben und Boss-Kampf. Alle Aufgabentypen: [AUFGABENTYPEN.md](AUFGABENTYPEN.md)
 - **Erfolge** – Level, Streak, Serien, Themen-Erfolge, Abenteuer-Erfolge
 - **Abenteuer** – Schatz der Zahleninsel, Rätsel der Bachglocke, Klassenarbeits-Schloss,
   Zahlendschungel, Zahlengebirge, Weltraum, Nachts im Museum
 - **Einstellungen** (`settings.html`) – Statistiken, Bestenlisten aller Abenteuer, Zurücksetzen
 
 **Zahlen eingeben:** deutsche Schreibweise. `604.800` = `604800` = `604 800`, Komma als Dezimalzeichen (`3,308`).
+Größen mit Einheiten: `23 m 38 cm`, `2,5 kg`, `1 h 20 min`; Uhrzeiten: `17:12` oder `17.12 Uhr`.
 
 ## Aufbau
 
@@ -30,7 +31,8 @@ Alle Daten bleiben im Browser (`localStorage`).
 | `index.html`, `app.js`, `styles.css` | Haupt-App: Dashboard, Training, Erfolge, Aufgaben-Generatoren |
 | `geometry-module.js` | Erklärkarten Umfang / Fläche / Volumen |
 | `settings.html` | Einstellungen, Bestenlisten, Zurücksetzen |
-| `number-input.js` | **gemeinsam:** Zahleneingaben in deutscher Schreibweise lesen (`TMNumber`) |
+| `number-input.js` | **gemeinsam:** Eingaben lesen – Zahlen in deutscher Schreibweise, Größen mit Einheiten (`23 m 38 cm`), Uhrzeiten (`TMNumber`) |
+| `ka2-aufgaben.js` | Aufgaben „Vorbereitung Klassenarbeit 2“ (Größen und Maßstab) |
 | `teachmath-common.js` | **gemeinsam:** alle Speicherschlüssel, Abenteuer-Siege zählen, Zurücksetzen (`TeachMath`) |
 | `explore-engine.js` | **gemeinsam:** Spiel-Engine für Dschungel, Gebirge und Weltraum |
 | `jungle.*`, `mountain.*`, `space.*` | je Welt: Seite, Farben (`.css`), Daten (`-data.js`) und kurze Konfiguration (`.js`) |
@@ -71,6 +73,8 @@ Geprüft wird u. a.:
 - jeder Aufgaben-Generator in jeder Schwierigkeitsstufe, viele Male: Antwort ist eine Zahl, nicht negativ,
   ganzzahlig (wo erwartet), ohne Rundungsfehler, Text ohne `undefined`/`NaN`, genau eine richtige
   Auswahlmöglichkeit, und die richtige Lösung – deutsch eingetippt – wird akzeptiert
+- alle Aufgaben „Klassenarbeit 2“: Lösung passt zum Wert, reine Umrechnungen werden nachgerechnet,
+  Ordnungsaufgaben werden nachsortiert, nicht umgerechnete Antworten werden abgelehnt
 - jedes Rätsel aller Abenteuer
 - die Ortskarten: Wege, Gegenstände und Rätsel existieren, alle Ziele sind erreichbar
 - jeder verwendete Speicherschlüssel ist in `teachmath-common.js` eingetragen

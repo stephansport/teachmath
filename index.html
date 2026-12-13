@@ -173,6 +173,13 @@
                     <div class="topic-progress" style="background: #0891b2; color: #fff;">Zusätzliche Übung</div>
                 </div>
 
+                <div class="topic-card" data-topic="ka2" style="border: 3px solid #c2410c; background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);">
+                    <div class="topic-icon">📏</div>
+                    <h3>Vorbereitung Klassenarbeit 2</h3>
+                    <p>Rechnen mit Größen: Länge, Gewicht, Zeit, Geld, Uhrzeiten und Maßstab – Übungsblatt und Buch S. 63/65</p>
+                    <div class="topic-progress" style="background: #c2410c; color: #fff;">108 Aufgaben · 10 pro Runde</div>
+                </div>
+
                 <div class="topic-card" id="forest-adventure-card" style="border: 3px solid #78d4a8; background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); cursor: pointer;">
                     <div class="topic-icon">🌿</div>
                     <h3 style="color: #14532d;">Wald-Abenteuer</h3>
@@ -252,14 +259,14 @@
                     <h2 id="question" class="question">Wird geladen...</h2>
                     
                     <div id="answer-input-container" class="answer-container">
-                        <input type="number" id="answer-input" class="answer-input" placeholder="Deine Antwort">
+                        <input type="text" inputmode="decimal" autocomplete="off" id="answer-input" class="answer-input" placeholder="Deine Antwort">
                     </div>
 
                     <div id="expression-answer-container" class="answer-container hidden">
                         <label for="expression-input">Rechenausdruck</label>
                         <input type="text" id="expression-input" class="answer-input" placeholder="z. B. 12 × 2 + 25">
                         <label for="expression-result-input">Ergebnis</label>
-                        <input type="number" id="expression-result-input" class="answer-input" placeholder="Ergebnis">
+                        <input type="text" inputmode="decimal" autocomplete="off" id="expression-result-input" class="answer-input" placeholder="Ergebnis">
                     </div>
                     
                     <div id="answer-choices" class="answer-choices hidden">
@@ -304,6 +311,7 @@
 
     <script src="number-input.js"></script>
     <script src="teachmath-common.js"></script>
+    <script src="ka2-aufgaben.js"></script>
     <script src="app.js"></script>
     <script src="geometry-module.js"></script>
     <script>

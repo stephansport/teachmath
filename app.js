@@ -1038,6 +1038,10 @@ function generateExerciseSet(topic, count) {
         ].map(type => exerciseGenerators[type]());
     }
 
+    if (topic === 'ka2') {
+        return nextKa2Exercises(10);
+    }
+
     if (topic === 'testPrepPractice') {
         return [
             'testWordProblem',
@@ -1087,6 +1091,29 @@ function generateExerciseSet(topic, count) {
     return exercises;
 }
 
+// Klassenarbeit 2: Aufgaben der Reihe nach aus einer gemischten Warteschlange,
+// damit alle Aufgaben drankommen, bevor sich eine wiederholt.
+function nextKa2Exercises(count) {
+    const total = KA2_TASKS.length;
+    let queue = TeachMath.readJSON(TeachMath.KEYS.ka2Queue, []);
+    if (!Array.isArray(queue)) queue = [];
+    queue = queue.filter(i => Number.isInteger(i) && i >= 0 && i < total);
+    const picked = [];
+    while (picked.length < Math.min(count, total)) {
+        if (!queue.length) {
+            queue = Array.from({ length: total }, (_, i) => i);
+            for (let i = queue.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [queue[i], queue[j]] = [queue[j], queue[i]];
+            }
+        }
+        const next = queue.shift();
+        if (!picked.includes(next)) picked.push(next);
+    }
+    TeachMath.writeJSON(TeachMath.KEYS.ka2Queue, queue);
+    return picked.map(i => buildKa2Exercise(KA2_TASKS[i]));
+}
+
 // Load Exercise
 function loadExercise() {
     const exercise = state.exerciseSet[state.currentIndex];
@@ -1095,7 +1122,9 @@ function loadExercise() {
     document.getElementById('current-topic').textContent = exercise.topic;
     document.getElementById('task-number').textContent = state.currentIndex + 1;
     document.getElementById('task-total').textContent = state.exerciseSet.length;
-    document.getElementById('question').textContent = exercise.question;
+    const questionEl = document.getElementById('question');
+    questionEl.textContent = exercise.question;
+    questionEl.classList.toggle('question-long', String(exercise.question).length > 80);
     state.selectedNumberLineValue = null;
     state.selectedNumberLineScale = null;
     state.selectedNumberLineValues = [];
@@ -1113,11 +1142,16 @@ function loadExercise() {
         document.getElementById('answer-choices').classList.add('hidden');
         renderNumberLine(exercise);
         numberLineContainer.classList.remove('hidden');
-    } else if (exercise.type === 'input') {
+    } else if (exercise.type === 'input' || exercise.type === 'quantity' || exercise.type === 'clock') {
+        const answerInput = document.getElementById('answer-input');
         document.getElementById('answer-input-container').classList.remove('hidden');
         document.getElementById('answer-choices').classList.add('hidden');
-        document.getElementById('answer-input').value = '';
-        document.getElementById('answer-input').focus();
+        answerInput.value = '';
+        answerInput.placeholder = exercise.placeholder || 'Deine Antwort';
+        // Bei Größen braucht die Bildschirmtastatur auch Buchstaben (m, kg, min …)
+        answerInput.inputMode = exercise.type === 'quantity' && exercise.anyUnit ? 'text' : 'decimal';
+        answerInput.classList.toggle('answer-wide', exercise.type === 'quantity' || exercise.type === 'clock');
+        answerInput.focus();
     } else if (exercise.type === 'expression') {
         document.getElementById('answer-input-container').classList.add('hidden');
         document.getElementById('answer-choices').classList.add('hidden');
@@ -1224,6 +1258,8 @@ function renderNumberLineTicks(exercise, step) {
 function renderChoices(choices) {
     const container = document.getElementById('answer-choices');
     container.innerHTML = '';
+    // Lange Auswahltexte (z. B. Größen ordnen) untereinander statt im 2er-Raster
+    container.classList.toggle('answer-choices-long', choices.some(c => String(c).length > 24));
     
     choices.forEach(choice => {
         const btn = document.createElement('button');
@@ -1272,6 +1308,21 @@ function checkAnswer() {
             showFeedback(false, 'Bitte gib als Ergebnis eine Zahl ein (z. B. 1.250 oder 4,5).');
             return;
         }
+    } else if (state.currentExercise.type === 'quantity' || state.currentExercise.type === 'clock') {
+        const raw = document.getElementById('answer-input').value.trim();
+        if (raw === '') {
+            showFeedback(false, 'Bitte gib eine Antwort ein!');
+            return;
+        }
+        userAnswer = checkKa2Answer(state.currentExercise, raw);
+        if (userAnswer === null) {
+            showFeedback(false, state.currentExercise.type === 'clock'
+                ? 'Bitte gib eine Uhrzeit ein, z. B. 14:30 oder 14.30 Uhr.'
+                : state.currentExercise.anyUnit
+                    ? `Das konnte ich nicht lesen. Schreibe ${state.currentExercise.placeholder}.`
+                    : `Bitte gib eine Zahl in ${state.currentExercise.targetUnit} ein (z. B. 1.250 oder 2,5).`);
+            return;
+        }
     } else if (state.currentExercise.type === 'input') {
         const raw = document.getElementById('answer-input').value.trim();
         if (raw === '') {
@@ -1299,7 +1350,9 @@ function checkAnswer() {
     const targetNumberLineValues = ex.type === 'numberLineTargets'
         ? [...ex.targetValues].sort((a, b) => a - b)
         : [];
-    const correct = ex.type === 'numberLineTargets'
+    const correct = (ex.type === 'quantity' || ex.type === 'clock')
+        ? userAnswer === true
+        : ex.type === 'numberLineTargets'
         ? userAnswer === ex.answer && placedNumberLineValues.every((value, index) => value === targetNumberLineValues[index])
         : ex.type === 'expression'
             ? answersMatch(userAnswer, ex.answer) && [ex.expression, ...(ex.acceptedExpressions || [])].some(expression =>
@@ -1344,7 +1397,9 @@ function checkAnswer() {
     } else {
         state.currentStreak = 0;
         state.cleanRunStreak = 0;
-        const shownAnswer = formatAnswer(state.currentExercise.answer);
+        const shownAnswer = state.currentExercise.display !== undefined
+            ? state.currentExercise.display
+            : formatAnswer(state.currentExercise.answer);
         const expectedAnswer = state.currentExercise.type === 'expression'
             ? `${state.currentExercise.expression} = ${shownAnswer}`
             : shownAnswer;
