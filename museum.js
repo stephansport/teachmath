@@ -306,16 +306,16 @@ var MU = {
     checkAnswer: function () {
         var p = this.pending;
         if (!p) return;
-        var raw = this.$("ch-input").value.trim().replace(/\s/g, "").replace(",", ".");
+        var raw = this.$("ch-input").value.trim();
         if (raw === "") { this.$("ch-input").focus(); return; }
-        var val = Number(raw), fb = this.$("ch-feedback");
+        var val = TMNumber.parseNumber(raw), fb = this.$("ch-feedback");
         if (isNaN(val)) {
             fb.textContent = "Bitte gib eine Zahl ein.";
             fb.className = "feedback wrong";
             return;
         }
         if (p.done) return;
-        if (val === p.data.answer) { this.answerCorrect(p); return; }
+        if (TMNumber.numbersEqual(val, p.data.answer)) { this.answerCorrect(p); return; }
         this.st.streak = 0;
         this.st.wrong++;
         this.st.lives--;
@@ -333,6 +333,7 @@ var MU = {
         var stamps = this.stampCount(), allStamps = stamps === this.stampTotal();
         st.score += 50 + st.lives * 10 + (allStamps ? 50 : 0);
         localStorage.removeItem(this.SAVE_KEY);
+        TeachMath.recordAdventureWin();
         var routes = this.readJSON(this.ROUTES_KEY, []);
         if (st.route && routes.indexOf(st.route) === -1) routes.push(st.route);
         this.writeJSON(this.ROUTES_KEY, routes);

@@ -162,38 +162,8 @@
         </div>
     </div>
 
-    <!-- Bestenliste Adventure -->
-    <div class="section">
-        <h2>🏴‍☠️ Bestenliste – Schatz-Abenteuer</h2>
-        <div id="hs-adventure-content"></div>
-        <div class="setting-row" style="margin-top:16px; border-top: 1px solid #f1f5f9; padding-top: 16px;">
-            <div class="setting-info">
-                <h3>Bestenliste löschen</h3>
-                <p>Entfernt alle Adventure-Highscores</p>
-            </div>
-            <button class="btn-danger" id="btn-clear-adv-hs">🗑️ Löschen</button>
-        </div>
-    </div>
-
-    <!-- Bestenliste Gebirge -->
-    <div class="section">
-        <h2>🏔️ Bestenliste – Zahlengebirge</h2>
-        <div id="hs-mountain-content"></div>
-        <div class="setting-row" style="margin-top:16px; border-top: 1px solid #f1f5f9; padding-top: 16px;">
-            <div class="setting-info">
-                <h3>Bestenliste löschen</h3>
-                <p>Entfernt alle Gebirgs-Highscores</p>
-            </div>
-            <button class="btn-danger" id="btn-clear-mtn-hs">🗑️ Löschen</button>
-        </div>
-        <div class="setting-row">
-            <div class="setting-info">
-                <h3>Spielstand & entdeckte Wege löschen</h3>
-                <p>Gespeichertes Spiel und die gefundenen Ausgänge zurücksetzen</p>
-            </div>
-            <button class="btn-warn" id="btn-clear-mtn-save">↩️ Zurücksetzen</button>
-        </div>
-    </div>
+    <!-- Bestenlisten der Abenteuer (werden aus TeachMath.GAMES erzeugt) -->
+    <div id="game-sections"></div>
 
     <!-- Fortschritt zurücksetzen -->
     <div class="section">
@@ -208,7 +178,7 @@
         <div class="setting-row">
             <div class="setting-info">
                 <h3>Alles zurücksetzen</h3>
-                <p>Löscht Punkte, Level, Streak und alle Fortschritte</p>
+                <p>Löscht Punkte, Level, Streak, Erfolge, alle Bestenlisten und Spielstände</p>
             </div>
             <button class="btn-danger" id="btn-reset-all">⚠️ Alles löschen</button>
         </div>
@@ -219,7 +189,12 @@
 <!-- Toast -->
 <div class="toast" id="toast"></div>
 
+<script src="teachmath-common.js"></script>
 <script>
+    const K = TeachMath.KEYS;
+    const esc = TeachMath.escapeHtml;
+    const EMPTY = '<p class="empty-msg">Noch keine Einträge.</p>';
+
     function showToast(msg) {
         const t = document.getElementById('toast');
         t.textContent = msg;
@@ -227,118 +202,98 @@
         setTimeout(() => t.classList.remove('show'), 2500);
     }
 
-    function confirm2(msg) {
-        return confirm(msg);
-    }
-
     // Statistiken laden
     function loadStats() {
-        const raw = localStorage.getItem('teachmath_state');
-        if (raw) {
-            const s = JSON.parse(raw);
-            document.getElementById('stat-points').textContent = s.points || 0;
-            document.getElementById('stat-level').textContent = s.level || 1;
-            document.getElementById('stat-solved').textContent = s.totalSolved || 0;
-            document.getElementById('stat-streak').textContent = s.streak || 0;
-        }
+        const s = TeachMath.readJSON(K.state, {});
+        document.getElementById('stat-points').textContent = s.points || 0;
+        document.getElementById('stat-level').textContent = s.level || 1;
+        document.getElementById('stat-solved').textContent = s.totalSolved || 0;
+        document.getElementById('stat-streak').textContent = s.streak || 0;
     }
 
-    // Bestenlisten rendern
+    function hsTable(list, detailLabel, detailOf) {
+        if (!Array.isArray(list) || !list.length) return EMPTY;
+        return '<table class="hs-table"><tr><th>#</th><th>Name</th><th>Punkte</th><th>' + detailLabel + '</th></tr>' +
+            list.map((e, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(e.name || '') + '</td><td>⭐ ' + esc(e.score || 0) +
+                '</td><td>' + esc(detailOf(e)) + '</td></tr>').join('') +
+            '</table>';
+    }
+
+    // Bestenliste Matheaufgaben
     function renderHsMath() {
-        // TeachMath hat aktuell keine persistente Highscore-Liste; Platzhalter
-        const container = document.getElementById('hs-math-content');
-        const raw = localStorage.getItem('teachmath_highscores');
-        if (!raw) { container.innerHTML = '<p class="empty-msg">Noch keine Einträge.</p>'; return; }
-        const hs = JSON.parse(raw);
-        if (!hs.length) { container.innerHTML = '<p class="empty-msg">Noch keine Einträge.</p>'; return; }
-        container.innerHTML = '<table class="hs-table"><tr><th>#</th><th>Name</th><th>Punkte</th><th>Datum</th></tr>' +
-            hs.map((e, i) => `<tr><td>${i+1}</td><td>${e.name}</td><td>⭐ ${e.score}</td><td>${e.date||''}</td></tr>`).join('') +
-            '</table>';
+        document.getElementById('hs-math-content').innerHTML =
+            hsTable(TeachMath.readJSON(K.highscores, []), 'Datum', e => e.date || '');
     }
 
-    function renderHsAdventure() {
-        const container = document.getElementById('hs-adventure-content');
-        const raw = localStorage.getItem('adventure_hs');
-        if (!raw) { container.innerHTML = '<p class="empty-msg">Noch keine Einträge.</p>'; return; }
-        const hs = JSON.parse(raw);
-        if (!hs.length) { container.innerHTML = '<p class="empty-msg">Noch keine Einträge.</p>'; return; }
-        container.innerHTML = '<table class="hs-table"><tr><th>#</th><th>Name</th><th>Punkte</th><th>Datum</th></tr>' +
-            hs.map((e, i) => `<tr><td>${i+1}</td><td>${e.name}</td><td>⭐ ${e.score}</td><td>${e.date||''}</td></tr>`).join('') +
-            '</table>';
+    // Ein Abschnitt pro Abenteuer
+    function renderGames() {
+        const box = document.getElementById('game-sections');
+        box.innerHTML = '';
+        TeachMath.GAMES.forEach(game => {
+            const sec = document.createElement('div');
+            sec.className = 'section';
+            const hasProgress = game.save || (game.extra && game.extra.length);
+            sec.innerHTML =
+                '<h2>' + game.icon + ' Bestenliste – ' + esc(game.name) + '</h2>' +
+                hsTable(TeachMath.readJSON(game.hs, []), 'Ziel / Datum', e => e.goal || e.date || '') +
+                '<div class="setting-row" style="margin-top:16px; border-top: 1px solid #f1f5f9; padding-top: 16px;">' +
+                    '<div class="setting-info"><h3>Bestenliste löschen</h3><p>Entfernt alle Highscores dieses Abenteuers</p></div>' +
+                    '<button class="btn-danger" data-action="hs">🗑️ Löschen</button>' +
+                '</div>' +
+                (hasProgress
+                    ? '<div class="setting-row">' +
+                        '<div class="setting-info"><h3>Spielstand & entdeckte Wege löschen</h3><p>Gespeichertes Spiel und gefundene Ausgänge zurücksetzen</p></div>' +
+                        '<button class="btn-warn" data-action="progress">↩️ Zurücksetzen</button>' +
+                      '</div>'
+                    : '');
+            sec.querySelector('[data-action="hs"]').addEventListener('click', () => {
+                if (!confirm(game.name + ': Bestenliste wirklich löschen?')) return;
+                localStorage.removeItem(game.hs);
+                renderGames();
+                showToast('✅ Bestenliste gelöscht');
+            });
+            const progressBtn = sec.querySelector('[data-action="progress"]');
+            if (progressBtn) progressBtn.addEventListener('click', () => {
+                if (!confirm(game.name + ': Spielstand und entdeckte Wege löschen?')) return;
+                [game.save].concat(game.extra || []).filter(Boolean).forEach(k => localStorage.removeItem(k));
+                showToast('✅ Spielstand zurückgesetzt');
+            });
+            box.appendChild(sec);
+        });
     }
 
-    // Buttons
     document.getElementById('btn-clear-math-hs').addEventListener('click', () => {
-        if (!confirm2('Mathe-Bestenliste wirklich löschen?')) return;
-        localStorage.removeItem('teachmath_highscores');
+        if (!confirm('Mathe-Bestenliste wirklich löschen?')) return;
+        localStorage.removeItem(K.highscores);
         renderHsMath();
         showToast('✅ Mathe-Bestenliste gelöscht');
     });
 
-    document.getElementById('btn-clear-adv-hs').addEventListener('click', () => {
-        if (!confirm2('Adventure-Bestenliste wirklich löschen?')) return;
-        localStorage.removeItem('adventure_hs');
-        renderHsAdventure();
-        showToast('✅ Adventure-Bestenliste gelöscht');
-    });
-
     document.getElementById('btn-reset-daily').addEventListener('click', () => {
-        if (!confirm2('Tagesfortschritt zurücksetzen?')) return;
-        const raw = localStorage.getItem('teachmath_state');
-        if (raw) {
-            const s = JSON.parse(raw);
+        if (!confirm('Tagesfortschritt zurücksetzen?')) return;
+        const s = TeachMath.readJSON(K.state, null);
+        if (s) {
             s.dailyProgress = 0;
-            localStorage.setItem('teachmath_state', JSON.stringify(s));
+            TeachMath.writeJSON(K.state, s);
             loadStats();
         }
         showToast('✅ Tagesfortschritt zurückgesetzt');
     });
 
     document.getElementById('btn-reset-all').addEventListener('click', () => {
-        if (!confirm2('Wirklich ALLES löschen? Punkte, Level und Streak gehen verloren!')) return;
-        if (!confirm2('Bist du sicher? Diese Aktion kann nicht rückgängig gemacht werden.')) return;
-        localStorage.removeItem('teachmath_state');
-        localStorage.removeItem('teachmath_highscores');
-        localStorage.removeItem('adventure_hs');
-        localStorage.removeItem('mountain_hs');
-        localStorage.removeItem('mountain_save');
-        localStorage.removeItem('mountain_exits');
-        localStorage.removeItem('lastActive');
+        if (!confirm('Wirklich ALLES löschen? Punkte, Level, Streak, Erfolge, Bestenlisten und Spielstände gehen verloren!')) return;
+        if (!confirm('Bist du sicher? Diese Aktion kann nicht rückgängig gemacht werden.')) return;
+        TeachMath.resetAll();
         loadStats();
         renderHsMath();
-        renderHsAdventure();
+        renderGames();
         showToast('✅ Alles zurückgesetzt');
-    });
-
-    // Gebirgs-Abenteuer
-    function escHtml(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]; }); }
-    function renderHsMountain() {
-        const container = document.getElementById('hs-mountain-content');
-        let hs = [];
-        try { hs = JSON.parse(localStorage.getItem('mountain_hs')) || []; } catch (e) { hs = []; }
-        if (!hs.length) { container.innerHTML = '<p class="empty-msg">Noch keine Einträge.</p>'; return; }
-        container.innerHTML = '<table class="hs-table"><tr><th>#</th><th>Name</th><th>Punkte</th><th>Ausgang</th></tr>' +
-            hs.map(function (e, i) { return '<tr><td>' + (i + 1) + '</td><td>' + escHtml(e.name) + '</td><td>⭐ ' + e.score + '</td><td>' + escHtml(e.goal || '') + '</td></tr>'; }).join('') +
-            '</table>';
-    }
-    document.getElementById('btn-clear-mtn-hs').addEventListener('click', () => {
-        if (!confirm2('Gebirgs-Bestenliste wirklich löschen?')) return;
-        localStorage.removeItem('mountain_hs');
-        renderHsMountain();
-        showToast('✅ Gebirgs-Bestenliste gelöscht');
-    });
-    document.getElementById('btn-clear-mtn-save').addEventListener('click', () => {
-        if (!confirm2('Gespeichertes Gebirgs-Spiel und entdeckte Wege löschen?')) return;
-        localStorage.removeItem('mountain_save');
-        localStorage.removeItem('mountain_exits');
-        showToast('✅ Spielstand zurückgesetzt');
     });
 
     // Init
     loadStats();
     renderHsMath();
-    renderHsAdventure();
-    renderHsMountain();
+    renderGames();
 </script>
 </body>
 </html>

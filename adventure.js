@@ -255,12 +255,12 @@ const adventure = {
         const challenge = this.state.currentChallenge;
         if (!challenge) return false;
 
-        const num = parseFloat(String(userAnswer).replace(',', '.'));
+        const num = TMNumber.parseNumber(userAnswer);
         if (isNaN(num)) return false;
 
         if (typeof challenge.accept === 'function') {
             return challenge.accept(num);
         }
-        return num === challenge.answer;
+        return TMNumber.numbersEqual(num, challenge.answer);
     }
 };

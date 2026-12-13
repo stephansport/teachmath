@@ -1,9 +1,3 @@
-window.recordAdventureWin = function recordAdventureWin() {
-    const key = 'teachmath_adventure_wins';
-    const value = Number(localStorage.getItem(key) || '0') + 1;
-    localStorage.setItem(key, String(value));
-};
-
 const rooms = [
     {
         icon: '🧮',
@@ -232,8 +226,8 @@ function checkAnswer() {
             byId('feedback').className = 'challenge-feedback wrong';
             return;
         }
-        const value = Number(raw.replace(/[\s.]/g, ''));
-        correct = Number.isFinite(value) && value === currentTask.answer;
+        const value = TMNumber.parseNumber(raw);
+        correct = TMNumber.numbersEqual(value, currentTask.answer);
         answer = currentTask.answer.toLocaleString('de-DE');
     }
 

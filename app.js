@@ -198,9 +198,13 @@ const exerciseGenerators = {
         const b = Math.floor(Math.random() * 10) + 2;
         const c = Math.floor(Math.random() * 10) + 2;
         
+        // Bei der Subtraktion steht die größere Zahl vorne (keine negativen Ergebnisse in Klasse 5).
+        const big = Math.max(a, b) + (a === b ? 1 : 0);
+        const small = Math.min(a, b);
+
         const operations = [
             { q: `(${a} + ${b}) × ${c}`, a: (a + b) * c },
-            { q: `(${a} - ${b}) × ${c}`, a: (a - b) * c },
+            { q: `(${big} - ${small}) × ${c}`, a: (big - small) * c },
             { q: `${c} × (${a} + ${b})`, a: c * (a + b) }
         ];
         
@@ -246,21 +250,24 @@ const exerciseGenerators = {
             { from: 'm', to: 'cm', factor: 100 },
             { from: 'cm', to: 'mm', factor: 10 },
             { from: 'km', to: 'm', factor: 1000 },
-            { from: 'm', to: 'km', factor: 0.001 }
+            { from: 'm', to: 'km', divisor: 1000 }
         ];
         
         const conv = conversions[Math.floor(Math.random() * conversions.length)];
-        const value = conv.factor >= 1
+        const value = conv.factor
             ? randomForDifficulty(1, 20)
             : randomForDifficulty(1000, 5999);
-        const answer = value * conv.factor;
+        // Teilen statt mit 0,001 malnehmen – sonst entstehen Rundungsfehler wie 3,3080000000000003.
+        const answer = conv.factor ? value * conv.factor : value / conv.divisor;
         
         return {
             question: `${value} ${conv.from} = ? ${conv.to}`,
             answer: answer,
             topic: 'Längen umrechnen',
             type: 'input',
-            hint: `1 ${conv.from} = ${conv.factor} ${conv.to}`
+            hint: conv.factor
+                ? `1 ${conv.from} = ${conv.factor} ${conv.to}`
+                : `${conv.divisor} ${conv.from} = 1 ${conv.to} (Kommazahl, z. B. 2,5)`
         };
     },
     
@@ -910,6 +917,8 @@ const exerciseGenerators = {
 
 // Initialize App
 function init() {
+    // Nur auf der App-Seite starten (test.html lädt app.js nur für die Generatoren).
+    if (!document.getElementById('welcome-screen')) return;
     loadState();
     syncWeeklyProgress();
     
@@ -1258,14 +1267,22 @@ function checkAnswer() {
             showFeedback(false, 'Bitte gib den Rechenausdruck und das Ergebnis ein!');
             return;
         }
-        userAnswer = parseFloat(raw.replace(',', '.'));
+        userAnswer = TMNumber.parseNumber(raw);
+        if (Number.isNaN(userAnswer)) {
+            showFeedback(false, 'Bitte gib als Ergebnis eine Zahl ein (z. B. 1.250 oder 4,5).');
+            return;
+        }
     } else if (state.currentExercise.type === 'input') {
         const raw = document.getElementById('answer-input').value.trim();
         if (raw === '') {
             showFeedback(false, 'Bitte gib eine Antwort ein!');
             return;
         }
-        userAnswer = parseFloat(raw.replace(',', '.'));
+        userAnswer = TMNumber.parseNumber(raw);
+        if (Number.isNaN(userAnswer)) {
+            showFeedback(false, 'Bitte gib eine Zahl ein (z. B. 1.250 oder 4,5).');
+            return;
+        }
     } else {
         const selected = document.querySelector('.choice-btn.selected');
         if (!selected) {
@@ -1285,11 +1302,11 @@ function checkAnswer() {
     const correct = ex.type === 'numberLineTargets'
         ? userAnswer === ex.answer && placedNumberLineValues.every((value, index) => value === targetNumberLineValues[index])
         : ex.type === 'expression'
-            ? userAnswer === ex.answer && [ex.expression, ...(ex.acceptedExpressions || [])].some(expression =>
+            ? answersMatch(userAnswer, ex.answer) && [ex.expression, ...(ex.acceptedExpressions || [])].some(expression =>
                 normalizeExpression(expression) === normalizeExpression(userExpression))
         : typeof ex.accept === 'function'
             ? ex.accept(userAnswer)
-            : userAnswer === ex.answer;
+            : answersMatch(userAnswer, ex.answer);
     const solutionFeedback = ex.solution
         ? `<br><small>Rechenweg:<br>${ex.solution.replace(/; /g, '<br>')}</small>`
         : '';
@@ -1327,9 +1344,10 @@ function checkAnswer() {
     } else {
         state.currentStreak = 0;
         state.cleanRunStreak = 0;
+        const shownAnswer = formatAnswer(state.currentExercise.answer);
         const expectedAnswer = state.currentExercise.type === 'expression'
-            ? `${state.currentExercise.expression} = ${state.currentExercise.answer}`
-            : state.currentExercise.answer;
+            ? `${state.currentExercise.expression} = ${shownAnswer}`
+            : shownAnswer;
         showFeedback(false, `❌ Leider falsch. Die richtige Antwort ist ${expectedAnswer}${solutionFeedback}`);
     }
     
@@ -1338,6 +1356,18 @@ function checkAnswer() {
     
     saveState();
     updateUI();
+}
+
+// Zahlen in deutscher Schreibweise anzeigen (1.100.000 bzw. 3,308)
+function formatAnswer(answer) {
+    return typeof answer === 'number' ? answer.toLocaleString('de-DE', { maximumFractionDigits: 6 }) : answer;
+}
+
+function answersMatch(given, expected) {
+    if (typeof given === 'number' && typeof expected === 'number') {
+        return TMNumber.numbersEqual(given, expected);
+    }
+    return given === expected;
 }
 
 function normalizeExpression(expression) {
@@ -1597,14 +1627,6 @@ function updateUI() {
     document.getElementById('points-to-level').textContent = Math.max(0, pointsForNextLevel - state.points);
 }
 
-function recordAdventureWin() {
-    const wins = Number(localStorage.getItem('teachmath_adventure_wins') || '0') + 1;
-    localStorage.setItem('teachmath_adventure_wins', String(wins));
-    state.completedAdventures = wins;
-    checkAchievements();
-    saveState();
-}
-
 // Play Sound (optional, can be disabled)
 function playSound(type) {
     // Optional: Add sound effects here
@@ -1615,7 +1637,7 @@ function playSound(type) {
 // Update Last Active
 function updateLastActive() {
     const today = new Date().toDateString();
-    const lastActive = localStorage.getItem('lastActive');
+    const lastActive = localStorage.getItem(TeachMath.KEYS.lastActive);
     
     if (lastActive === today) {
         // Same day
@@ -1636,7 +1658,7 @@ function updateLastActive() {
         state.streak = 1;
     }
     
-    localStorage.setItem('lastActive', today);
+    localStorage.setItem(TeachMath.KEYS.lastActive, today);
 }
 
 function currentIsoWeekKey() {
@@ -1663,14 +1685,14 @@ function syncWeeklyProgress() {
 // Save State
 function saveState() {
     // Convert Set to Array for JSON
-    state.completedAdventures = Number(localStorage.getItem('teachmath_adventure_wins') || state.completedAdventures || '0');
+    state.completedAdventures = Number(localStorage.getItem(TeachMath.KEYS.adventureWins) || state.completedAdventures || '0');
 
     const saveData = {
         ...state,
         triedTopics: Array.from(state.triedTopics || [])
     };
     
-    localStorage.setItem('teachmath_state', JSON.stringify(saveData));
+    localStorage.setItem(TeachMath.KEYS.state, JSON.stringify(saveData));
     
     // Sync achievements
     achievements.forEach(ach => {
@@ -1682,7 +1704,7 @@ function saveState() {
 
 // Load State
 function loadState() {
-    const saved = localStorage.getItem('teachmath_state');
+    const saved = localStorage.getItem(TeachMath.KEYS.state);
     
     if (saved) {
         const loaded = JSON.parse(saved);
@@ -1716,7 +1738,7 @@ function loadState() {
             state.weeklyProgressWeek = '';
         }
         if (!state.completedAdventures) {
-            state.completedAdventures = Number(localStorage.getItem('teachmath_adventure_wins') || '0');
+            state.completedAdventures = Number(localStorage.getItem(TeachMath.KEYS.adventureWins) || '0');
         }
         if (!state.cleanRunStreak) {
             state.cleanRunStreak = 0;

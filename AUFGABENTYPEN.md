@@ -1,223 +1,207 @@
-# Aufgabentypen - Vollständige Übersicht
+# Aufgabentypen – Vollständige Übersicht
 
-## 📚 Übersicht aller Aufgabentypen in TeachMath
+Alle Aufgaben werden zufällig erzeugt (`exerciseGenerators` in `app.js`).
+Die Schwierigkeitsstufe (Leicht / Mittel / Schwer) verschiebt bei den meisten Generatoren den Zahlenbereich:
+**Leicht** nutzt die untere Hälfte, **Schwer** die obere Hälfte, **Mittel** den ganzen Bereich.
 
-### 1. Grundrechenarten
-
-#### Addition
-- **Beispiel:** `456 + 789 = ?`
-- **Zahlenbereich:** 100-999
-- **Typ:** Eingabe
-
-#### Subtraktion
-- **Beispiel:** `823 - 456 = ?`
-- **Zahlenbereich:** 100-999
-- **Typ:** Eingabe
-
-#### Multiplikation
-- **Beispiel:** `12 × 14 = ?`
-- **Zahlenbereich:** 3-15
-- **Typ:** Multiple Choice
-
-#### Division
-- **Beispiel:** `144 : 12 = ?`
-- **Zahlenbereich:** Ganzzahlige Ergebnisse
-- **Typ:** Eingabe
+> **Zahlen eingeben:** Überall gilt die deutsche Schreibweise.
+> `604.800`, `604800` und `604 800` sind gleich. Das Komma ist das Dezimalzeichen: `3,308`.
+> (`4.5` ohne Dreiergruppe wird als 4,5 gelesen.)
 
 ---
 
-### 2. Rechenregeln
+## 1. Grundrechenarten
+
+| Aufgabe | Beispiel | Zahlenbereich | Antwort |
+|---|---|---|---|
+| Addition | `456 + 789 = ?` | 100–999 | Eingabe |
+| Subtraktion | `823 - 456 = ?` | 100–999, Ergebnis ≥ 0 | Eingabe |
+| Multiplikation | `12 × 14 = ?` | 3–15 | Auswahl (4 Möglichkeiten) |
+| Division | `144 : 12 = ?` | immer ohne Rest | Eingabe |
+
+---
+
+## 2. Rechenregeln
 
 #### Punkt vor Strich
-- **Beispiel:** `5 + 3 × 4 = ?`
-- **Lösung:** 5 + 12 = 17
-- **Typ:** Eingabe
-- **Hinweis:** "Denk an: Punkt vor Strich!"
+- **Beispiel:** `5 + 3 × 4 = ?` → 5 + 12 = **17**
+- **Hinweis:** „Denk an: Punkt vor Strich!“
 
 #### Klammern
-- **Beispiel:** `(7 + 3) × 2 = ?`
-- **Lösung:** 10 × 2 = 20
-- **Typ:** Eingabe
-- **Hinweis:** "Klammer zuerst ausrechnen!"
+- **Beispiel:** `(7 + 3) × 2 = ?` → 10 × 2 = **20**
+- Bei `( … - … ) × …` steht die größere Zahl immer vorne – es gibt **keine negativen Ergebnisse**.
+- **Hinweis:** „Klammer zuerst ausrechnen!“
 
 #### Runden
-- **Beispiel:** `Runde 4567 auf Hunderter`
-- **Lösung:** 4600
-- **Typ:** Eingabe
+- **Beispiel:** `Runde 4567 auf Hunderter` → **4600**
 - **Varianten:** Zehner, Hunderter, Tausender
 
+#### Zahlenstrahl
+- **Beispiel:** „Auf dem Zahlenstrahl startest du bei 50. Du gehst 4 Schritte à 10 nach rechts. Wo bist du dann?“ → 50 + 4 × 10 = **90**
+- Einige Varianten werden direkt auf einem gezeichneten Zahlenstrahl gelöst (Zahlen anklicken).
+
 ---
 
-### 3. Größen umrechnen
+## 3. Größen umrechnen
 
 #### Längen
-- **Beispiele:**
-  - `5 m = ? cm` → 500 cm
-  - `3 km = ? m` → 3000 m
-  - `25 cm = ? mm` → 250 mm
+- `5 m = ? cm` → 500
+- `25 cm = ? mm` → 250
+- `3 km = ? m` → 3000
+- `3308 m = ? km` → **3,308** (Kommazahl!)
 
 #### Gewicht
-- **Beispiele:**
-  - `3 kg = ? g` → 3000 g
-  - `2 t = ? kg` → 2000 kg
+- `3 kg = ? g` → 3000
+- `2 t = ? kg` → 2000
+- `4 g = ? mg` → 4000
 
 #### Zeit
-- **Beispiele:**
-  - `5 min = ? s` → 300 s
-  - `3 h = ? min` → 180 min
-  - `2 d = ? h` → 48 h
+- `5 min = ? s` → 300
+- `3 h = ? min` → 180
+- `2 d = ? h` → 48
 
 ---
 
-### 4. Geometrie
+## 4. Geometrie
 
-#### Umfang Rechteck
-- **Beispiel:** "Ein Rechteck ist 12 cm lang und 8 cm breit. Wie groß ist der Umfang?"
-- **Formel:** U = 2 × (Länge + Breite)
-- **Lösung:** 2 × (12 + 8) = 40 cm
+| Aufgabe | Formel | Beispiel |
+|---|---|---|
+| Umfang Rechteck | U = 2 × (l + b) | 12 cm × 8 cm → 2 × (12 + 8) = **40 cm** |
+| Flächeninhalt Rechteck | A = l × b | 12 cm × 8 cm → **96 cm²** |
+| Volumen Quader | V = l × b × h | 5 × 4 × 3 → **60 cm³** |
 
-#### Flächeninhalt Rechteck
-- **Beispiel:** "Ein Rechteck ist 12 cm lang und 8 cm breit. Wie groß ist der Flächeninhalt?"
-- **Formel:** A = Länge × Breite
-- **Lösung:** 12 × 8 = 96 cm²
-
-#### Volumen Quader
-- **Beispiel:** "Ein Quader ist 5 cm lang, 4 cm breit und 3 cm hoch. Wie groß ist das Volumen?"
-- **Formel:** V = Länge × Breite × Höhe
-- **Lösung:** 5 × 4 × 3 = 60 cm³
+Auf der Startseite gibt es dazu ein **Geometrie-Erklärmodul** (`geometry-module.js`) mit Formeln, Beispielen und Merksätzen.
 
 ---
 
-### 5. Sachaufgaben (einfach)
+## 5. Sachaufgaben
 
-#### Beispiele:
-1. **Einkaufen:**
-   - "Lisa kauft 8 Äpfel für je 45 Cent. Wie viel zahlt sie insgesamt?"
-   - Lösung: 8 × 45 = 360 Cent
+#### Einfach
+- **Einkaufen:** „Lisa kauft 8 Äpfel für je 45 Cent. Wie viel zahlt sie insgesamt?“ → 8 × 45 = **360 Cent**
+- **Personen:** „Ein Bus fährt mit 42 Personen los. 15 steigen aus. Wie viele sind noch im Bus?“ → **27**
+- **Geld:** „Max hat 35 Euro und bekommt 20 Euro geschenkt.“ → **55 Euro**
 
-2. **Personen:**
-   - "Ein Bus fährt mit 42 Personen los. An der nächsten Haltestelle steigen 15 Personen aus. Wie viele sind noch im Bus?"
-   - Lösung: 42 - 15 = 27 Personen
-
-3. **Geld:**
-   - "Max hat 35 Euro und bekommt von seiner Oma 20 Euro geschenkt. Wie viel hat er jetzt?"
-   - Lösung: 35 + 20 = 55 Euro
+#### Komplex
+- **Buch:** „Ein Buch hat 240 Seiten, je 42 Zeilen mit je 60 Buchstaben. Wie viele Buchstaben etwa?“ → 240 × 42 × 60 = **604.800**
+- **Parkhaus:** „6 Etagen mit je 45 Parkplätzen.“ → **270**
+- **Schule:** „24 Klassen mit je 28 Schülern.“ → **672**
 
 ---
 
-### 6. Neue erweiterte Aufgaben (wie im Bild)
+## 6. Knobelaufgaben 🏆
 
 #### Überschlagsrechnung
 - **Beispiel:** `Führe eine Überschlagsrechnung durch: 475 · 2219 ≈ ?`
-- **Lösung:**
-  - Runde: 500 · 2200
-  - Ergebnis: 1.100.000
-- **Hinweis:** "Runde beide Zahlen auf Hunderter"
+- **Vorgehen:** Beide Zahlen auf die **erste Stelle** runden: 500 · 2000 = **1.000.000**
+- Jeder sinnvolle Überschlag wird akzeptiert: höchstens **30 %** vom genauen Ergebnis entfernt
+  (hier also auch 500 · 2200 = 1.100.000).
 
 #### Zahlenfolgen (Operatorketten)
-- **Beispiel:** `Ergänze die Zahlenfolge: 25 → -23 → ×9 → :4 → ?`
-- **Lösung:**
-  - 25 - 23 = 2
-  - 2 × 9 = 18
-  - 18 : 4 = 4.5 (gerundet: 5)
-- **Hinweis:** "Führe die Operationen nacheinander aus"
+- **Beispiel:** `Ergänze die Zahlenfolge: 24 → +10 → :2 → ·3 → ?`
+  - 24 + 10 = 34 → 34 : 2 = 17 → 17 · 3 = **51**
+- Mögliche Schritte: `+10`, `+20`, `-10`, `-5`, `·2`, `·3`, `:2`, `:3`, `:5`
+- Die Divisionen gehen **immer ohne Rest** auf.
 
 #### Fehler finden
-- **Beispiel:** `Die Rechnung "3234 · 24 = 1931" ist falsch. Was ist das richtige Ergebnis?`
-- **Lösung:** 77.616
-- **Hinweis:** "Fehler bei der Multiplikation"
+- **Beispiel:** `Die Rechnung "3234 · 24 = 1931" ist falsch. Was ist das richtige Ergebnis?` → **77.616**
+- **Hinweis:** beschreibt den typischen Fehler (z. B. Stellenwert, vergessene Null)
 
-#### Platzhalter-Aufgaben
-- **Beispiele:**
-  - `17 · □ = 85` → Lösung: 5
-  - `□ - 23 = 42` → Lösung: 65
-  - `144 : □ = 12` → Lösung: 12
-- **Hinweis:** "Division hilft!" oder "Welche Zahl passt?"
-
-#### Komplexe Sachaufgaben
-- **Beispiel (Buchaufgabe):**
-  - "Ein Buch hat 240 Seiten. Jede Seite enthält etwa 42 Zeilen und jede Zeile 60 Buchstaben. Wie viele Buchstaben enthält das Buch etwa?"
-  - **Lösung:**
-    - 240 × 42 × 60
-    - = 10.080 × 60
-    - = 604.800 Buchstaben
-  - **Hinweis:** "Überlege: Welche Zahlen musst du multiplizieren?"
-
-- **Beispiel (Parkhaus):**
-  - "Ein Parkhaus hat 6 Etagen mit je 45 Parkplätzen pro Etage. Wie viele Autos passen insgesamt ins Parkhaus?"
-  - **Lösung:** 6 × 45 = 270 Autos
-
-- **Beispiel (Schule):**
-  - "Eine Schule hat 24 Klassen mit je 28 Schülern. Wie viele Schüler besuchen die Schule insgesamt?"
-  - **Lösung:** 24 × 28 = 672 Schüler
+#### Platzhalter
+- `17 · □ = 85` → **5**
+- `□ - 23 = 42` → **65**
+- `144 : □ = 12` → **12**
+- **Hinweis:** „Division hilft!“, „Addition hilft!“ usw.
 
 ---
 
-### 7. Zahlenstrahl
-- **Beispiel:** "Auf dem Zahlenstrahl startest du bei 50. Du gehst 4 Schritte à 10 nach rechts. Wo bist du dann?"
-- **Lösung:** 50 + (4 × 10) = 90
-- **Hinweis:** "Rechne: Start + (Schritte × Schrittgröße)"
+## 7. Boss-Kampf 👹
+
+Gemischte Aufgaben mit mehreren Rechenschritten. 5 von 5 richtig → Erfolg „Boss-Champion“.
+
+| Aufgabe | Beispiel |
+|---|---|
+| Boss: Arena | `23 × 14 + 9 = ?`, `23 × (14 + 11) - 2 = ?` |
+| Boss: Geometrie | „Ein Rechteck hat die Seiten 7 cm und 15 cm. Wie groß ist der Flächeninhalt?“ |
+| Boss: Logik | `57 + 32 - 41 = ?` |
+| Boss: Mehrschritt | `(17 × 24) : 6 = ?` |
 
 ---
 
-## 🎯 Schwierigkeitsstufen
+## 8. Klassenarbeit üben 📝
 
-### Stufe 1 (Grundlagen)
-- Addition & Subtraktion (bis 1000)
-- Multiplikation & Division (bis 15×15)
-- Größen umrechnen
+Zwei feste Sätze mit je 6 Aufgaben wie in der ersten Klassenarbeit der 5. Klasse:
 
-### Stufe 2 (Fortgeschritten)
-- Rechenregeln (Punkt vor Strich, Klammern)
-- Geometrie
-- Sachaufgaben
+| Aufgabe | Inhalt |
+|---|---|
+| Runden | `Runde 3.427 auf Tausender.` oder Auswahl: „Welche Zahlen ergeben auf Zehner gerundet 1000?“ |
+| Zahlwörter | `Schreibe in Ziffern: Vierhundertachtunddreißig Millionen …` (bis in die Milliarden) |
+| Umkehraufgaben | „Wie viel fehlt von 987 bis zu einer Million?“ |
+| Grundrechenarten | `Berechne schriftlich: 95 234 + 20 767` |
+| Zahlengerade | passende Zahlengerade wählen und Zahlen eintragen |
+| Sachaufgabe | „Wie viele Busse mit je 50 Plätzen werden für 100 000 Zuschauer benötigt?“ |
 
-### Stufe 3 (Knobelaufgaben) 🏆
-- Überschlagsrechnung
-- Zahlenfolgen
-- Fehler finden
-- Platzhalter
-- Komplexe Sachaufgaben
+**Klassenarbeit** stellt die Aufgaben aus dem Schulbuch (mit Seitenangabe),
+**Klassenarbeit üben** ähnliche Aufgaben mit anderen Zahlen.
 
 ---
 
-## 📊 Themen-Zuordnung
+## 🎯 Themen und Schwierigkeitsstufen
 
-### Verfügbare Kategorien im Dashboard:
+So werden die Aufgaben auf der Startseite gemischt (`topicDifficultyPools` in `app.js`):
 
-1. **Addition & Subtraktion** → Addition, Subtraktion
-2. **Multiplikation & Division** → Multiplikation, Division, Überschlagsrechnung
-3. **Rechenregeln** → Punkt vor Strich, Klammern, Runden, Zahlenstrahl, Zahlenfolgen, Fehler finden, Platzhalter
-4. **Größen umrechnen** → Längen, Gewicht, Zeit
-5. **Geometrie** → Umfang, Fläche, Volumen
-6. **Sachaufgaben** → Einfache und komplexe Textaufgaben
-7. **Knobelaufgaben** 🏆 → Mix aus schwierigen Aufgaben (Überschlag, Fehler, Platzhalter, komplexe Sachaufgaben)
+| Thema | Leicht | Mittel | Schwer |
+|---|---|---|---|
+| Addition & Subtraktion | Addition, Subtraktion | wie Leicht | wie Leicht |
+| Multiplikation & Division | Multiplikation, Division | wie Leicht | wie Leicht |
+| Rechenregeln | Punkt vor Strich, Runden, Zahlenstrahl | + Klammern, Zahlenfolgen | Klammern, Zahlenfolgen, Fehler finden, Platzhalter, Überschlag |
+| Größen umrechnen | Längen, Zeit | Längen, Gewicht, Zeit | wie Mittel |
+| Geometrie | Umfang | Umfang, Fläche | Fläche, Volumen |
+| Sachaufgaben | einfach | einfach + komplex | komplex |
+| Knobelaufgaben 🏆 | Zahlenstrahl, Platzhalter | Überschlag, Zahlenfolgen, Platzhalter, komplexe Sachaufgaben | + Fehler finden |
+| Boss-Kampf 👹 | Logik, Geometrie | + Arena | Arena, Geometrie, Logik, Mehrschritt |
+
+---
+
+## 🗺️ Abenteuer
+
+In den Abenteuern sind die Aufgaben in eine Geschichte eingebettet. Jeder Sieg zählt für den Erfolg
+**„Abenteuer-Entdecker“** (3 Abenteuer beendet).
+
+| Abenteuer | Datei | Art |
+|---|---|---|
+| Der Schatz der Zahleninsel | `adventure.html` | Geschichte mit festem Ablauf |
+| Das Rätsel der Bachglocke | `forest-adventure.html` | Geschichte mit Wegwahl |
+| Das Klassenarbeits-Schloss | `classwork-adventure.html` | Räume mit Klassenarbeits-Aufgaben |
+| Verirrt im Zahlendschungel | `jungle.html` | Erkundung: Orte, Rucksack, 3 Ausgänge |
+| Verirrt im Zahlengebirge | `mountain.html` | Erkundung: Orte, Rucksack, 3 Ausgänge |
+| Weltraum-Abenteuer | `space.html` | Erkundung (auch Kommazahlen, z. B. mit π ≈ 3,14) |
+| Nachts im Museum | `museum.html` | Erkundung mit 3 Routen und Museumsstempeln |
 
 ---
 
 ## 💡 Tipps für Schüler
 
-### Bei Überschlagsrechnungen:
-- Runde auf "schöne" Zahlen (100er, 1000er)
+### Bei Überschlagsrechnungen
+- Runde auf „schöne“ Zahlen (die erste Stelle behalten, Rest Nullen)
 - Multipliziere die gerundeten Zahlen
 - Das Ergebnis ist eine Schätzung
 
-### Bei Zahlenfolgen:
+### Bei Zahlenfolgen
 - Arbeite Schritt für Schritt
 - Schreibe Zwischenergebnisse auf
 - Kontrolliere am Ende nochmal
 
-### Bei Fehler-finden-Aufgaben:
+### Bei Fehler-finden-Aufgaben
 - Rechne selbst nach
 - Achte auf Stellenwerte
 - Prüfe, ob Nullen fehlen
 
-### Bei Platzhalter-Aufgaben:
+### Bei Platzhalter-Aufgaben
 - Überlege: Welche Umkehrung hilft?
 - Addition ↔ Subtraktion
 - Multiplikation ↔ Division
 
-### Bei komplexen Sachaufgaben:
+### Bei komplexen Sachaufgaben
 1. Lies genau
 2. Unterstreiche wichtige Zahlen
 3. Überlege: Was ist gesucht?

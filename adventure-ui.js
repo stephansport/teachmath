@@ -1,9 +1,3 @@
-window.recordAdventureWin = function recordAdventureWin() {
-    const key = 'teachmath_adventure_wins';
-    const value = Number(localStorage.getItem(key) || '0') + 1;
-    localStorage.setItem(key, String(value));
-};
-
 // TeachMath Adventure – UI Controller
 
 const ui = {

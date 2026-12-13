@@ -1,9 +1,3 @@
-window.recordAdventureWin = function recordAdventureWin() {
-    const key = 'teachmath_adventure_wins';
-    const value = Number(localStorage.getItem(key) || '0') + 1;
-    localStorage.setItem(key, String(value));
-};
-
 const forestAdventure = {
     state: {
         currentScene: 'start',
@@ -221,11 +215,10 @@ const forestAdventure = {
     },
 
     checkAnswer(input) {
-        const raw = String(input).trim().replace(',', '.');
-        const value = Number(raw);
+        const value = TMNumber.parseNumber(input);
         const ch = this.state.currentChallenge;
         if (!ch) return false;
-        return Math.abs(value - Number(ch.answer)) < 0.0001;
+        return TMNumber.numbersEqual(value, Number(ch.answer));
     },
 
     nextScene() {
@@ -373,7 +366,7 @@ const forestUi = {
 
             if (correct) {
                 if (st.currentScene === 'fork') {
-                    const choice = Number(input);
+                    const choice = TMNumber.parseNumber(input);
                     st.chosenRoute = choice === 1 ? 'water' : choice === 2 ? 'forest' : 'cave';
                     st.routeHistory.push(st.chosenRoute);
                 }

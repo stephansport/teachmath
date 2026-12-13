@@ -1,0 +1,345 @@
+#!/usr/bin/env node
+// TeachMath – automatische Tests (ohne Abhängigkeiten)
+//
+//   node tests/run-tests.js            alle Tests
+//   node tests/run-tests.js --runs 50  weniger Durchläufe pro Generator
+//
+// Geprüft wird:
+//   1. Zahleneingabe (number-input.js) mit deutscher Schreibweise
+//   2. Jeder Aufgaben-Generator der Haupt-App, in jeder Schwierigkeitsstufe, viele Male
+//   3. Jede Rätselfunktion aller Abenteuer, viele Male
+//   4. Die Ortskarten der Erkundungs-Abenteuer (Wege, Gegenstände, Rätsel, Ziele)
+//   5. Das zentrale Speicher-Verzeichnis (teachmath-common.js)
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const ROOT = path.join(__dirname, '..');
+const runsArg = process.argv.indexOf('--runs');
+const RUNS = runsArg !== -1 ? Number(process.argv[runsArg + 1]) : 300;
+
+// ---------- Mini-Testframework ----------
+let passed = 0;
+const failures = [];
+function check(name, cond, detail) {
+    if (cond) { passed++; return true; }
+    failures.push(name + (detail !== undefined ? ' → ' + detail : ''));
+    return false;
+}
+function section(title) { console.log('\n▶ ' + title); }
+function short(v) {
+    const s = typeof v === 'string' ? v : JSON.stringify(v);
+    return s && s.length > 140 ? s.slice(0, 140) + '…' : s;
+}
+
+// ---------- Browser-Attrappe ----------
+function makeContext() {
+    const store = new Map();
+    const noop = () => {};
+    const element = () => new Proxy({}, {
+        get: (t, p) => (p in t ? t[p] : (p === 'classList' ? { add: noop, remove: noop, toggle: noop, contains: () => false } : (p === 'style' ? {} : noop))),
+        set: (t, p, v) => { t[p] = v; return true; }
+    });
+    const ctx = {
+        console,
+        Math, JSON, Number, String, Array, Object, Date, Set, Map, RegExp, Error, isNaN, isFinite, parseFloat, parseInt,
+        setTimeout: noop, clearTimeout: noop,
+        alert: noop, confirm: () => true,
+        localStorage: {
+            getItem: k => (store.has(k) ? store.get(k) : null),
+            setItem: (k, v) => store.set(k, String(v)),
+            removeItem: k => store.delete(k),
+            clear: () => store.clear(),
+            _store: store
+        },
+        document: {
+            addEventListener: noop,
+            getElementById: element,
+            querySelector: element,
+            querySelectorAll: () => [],
+            createElement: element
+        },
+        location: { href: '' }
+    };
+    ctx.window = ctx;
+    ctx.globalThis = ctx;
+    vm.createContext(ctx);
+    return ctx;
+}
+function load(ctx, ...files) {
+    files.forEach(f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f }));
+}
+function evalIn(ctx, code) { return vm.runInContext(code, ctx); }
+
+// So würde ein Kind die Lösung eintippen: mit deutschen Tausenderpunkten bzw. Dezimalkomma.
+function typedGerman(n) {
+    return n.toLocaleString('de-DE', { maximumFractionDigits: 10 });
+}
+
+// ---------- 1. Zahleneingabe ----------
+section('Zahleneingabe (number-input.js)');
+{
+    const ctx = makeContext();
+    load(ctx, 'number-input.js');
+    const { parseNumber, numbersEqual } = ctx.TMNumber;
+    const cases = [
+        ['604.800', 604800], ['1.100.000', 1100000], ['1 100 000', 1100000], ['1.234,5', 1234.5],
+        ['4,5', 4.5], ['4.5', 4.5], ['0,25', 0.25], ['-12', -12], ['−7', -7], ['  42 ', 42],
+        ['12.30', 12.3], ['1.5', 1.5], ['1.500', 1500], ['77616', 77616], ['3,14', 3.14]
+    ];
+    cases.forEach(([input, expected]) =>
+        check('parseNumber("' + input + '")', numbersEqual(parseNumber(input), expected), parseNumber(input) + ' statt ' + expected));
+    ['', 'abc', '1,2,3', '12a', '1..2', '.', '-'].forEach(input =>
+        check('parseNumber("' + input + '") ist ungültig', Number.isNaN(parseNumber(input)), parseNumber(input)));
+    check('numbersEqual(0.1 + 0.2, 0.3)', numbersEqual(0.1 + 0.2, 0.3));
+    check('numbersEqual(5, 6) ist falsch', !numbersEqual(5, 6));
+    check('numbersEqual(NaN, NaN) ist falsch', !numbersEqual(NaN, NaN));
+}
+
+// ---------- Prüfung einer einzelnen Rätsel-Aufgabe ----------
+// Erwartet { text|question, answer, hint?, accept? }.
+function checkTask(label, t, { textKey = 'text', requireInteger = true, TMNumber }) {
+    if (!check(label + ': liefert ein Objekt', t && typeof t === 'object', short(t))) return;
+    check(label + ': hat Aufgabentext', typeof t[textKey] === 'string' && t[textKey].trim().length > 0, short(t));
+    check(label + ': Text ohne "undefined"/"NaN"', !/undefined|NaN/.test(t[textKey] || ''), short(t[textKey]));
+    if (t.hint !== undefined) check(label + ': Tipp ohne "undefined"/"NaN"', !/undefined|NaN/.test(String(t.hint)), short(t.hint));
+
+    if (typeof t.answer !== 'number') {
+        check(label + ': Antwort ist Text', typeof t.answer === 'string' && t.answer.length > 0, short(t.answer));
+        return;
+    }
+    if (!check(label + ': Antwort ist eine endliche Zahl', Number.isFinite(t.answer), t.answer)) return;
+    check(label + ': Antwort ist nicht negativ', t.answer >= 0, t.answer + ' bei ' + short(t[textKey]));
+    check(label + ': Antwort ohne Rundungsfehler', Number(t.answer.toPrecision(12)) === t.answer, t.answer + ' bei ' + short(t[textKey]));
+    if (requireInteger) {
+        check(label + ': Antwort ist ganzzahlig', Number.isInteger(t.answer), t.answer + ' bei ' + short(t[textKey]));
+    }
+    // Die Lösung – so eingetippt, wie ein Kind sie schreibt – muss als richtig gelten.
+    const typed = typedGerman(t.answer);
+    const parsed = TMNumber.parseNumber(typed);
+    const ok = typeof t.accept === 'function' ? t.accept(parsed) : TMNumber.numbersEqual(parsed, t.answer);
+    check(label + ': Eingabe "' + typed + '" wird akzeptiert', ok, 'gelesen als ' + parsed);
+}
+
+// ---------- 2. Aufgaben der Haupt-App ----------
+section('Aufgaben-Generatoren der Haupt-App (app.js)');
+{
+    const ctx = makeContext();
+    load(ctx, 'number-input.js', 'teachmath-common.js', 'app.js');
+    const gens = evalIn(ctx, 'exerciseGenerators');
+    const state = evalIn(ctx, 'state');
+    const TMNumber = ctx.TMNumber;
+    const names = Object.keys(gens);
+    const KNOWN_TYPES = ['input', 'choice', 'expression', 'numberLineTargets'];
+    // Generatoren, bei denen Kommazahlen gewollt sind (z. B. 3308 m = 3,308 km)
+    const DECIMAL_OK = ['lengthConversion'];
+    const counts = {};
+
+    ['leicht', 'mittel', 'schwer'].forEach(level => {
+        state.currentDifficulty = level;
+        names.forEach(name => {
+            for (let i = 0; i < RUNS; i++) {
+                const label = name + ' [' + level + ']';
+                let ex;
+                try { ex = gens[name](i % 2 === 1); } catch (e) { check(label + ': läuft ohne Fehler', false, e.message); break; }
+                counts[name] = (counts[name] || 0) + 1;
+                if (!check(label + ': liefert ein Objekt', ex && typeof ex === 'object')) break;
+                check(label + ': bekannter Typ', KNOWN_TYPES.includes(ex.type), ex.type);
+                check(label + ': hat Thema', typeof ex.topic === 'string' && ex.topic.length > 0);
+
+                if (ex.type === 'choice') {
+                    check(label + ': hat Frage', typeof ex.question === 'string' && !/undefined|NaN/.test(ex.question), short(ex.question));
+                    check(label + ': mind. 2 Auswahlmöglichkeiten', Array.isArray(ex.choices) && ex.choices.length >= 2, short(ex.choices));
+                    check(label + ': Auswahl ohne Doppelte', new Set((ex.choices || []).map(String)).size === (ex.choices || []).length, short(ex.choices));
+                    // So liest checkAnswer() eine gewählte Antwort ein:
+                    const readBack = c => { const n = Number(String(c).trim()); return Number.isFinite(n) ? n : String(c).trim(); };
+                    const correct = (ex.choices || []).filter(c => {
+                        const v = readBack(c);
+                        return typeof ex.accept === 'function' ? ex.accept(v) : v === ex.answer;
+                    });
+                    check(label + ': genau eine Auswahl ist richtig', correct.length === 1, 'richtig: ' + short(correct) + ' von ' + short(ex.choices) + ', Antwort ' + short(ex.answer));
+                } else if (ex.type === 'numberLineTargets') {
+                    check(label + ': hat Zielwerte', Array.isArray(ex.targetValues) && ex.targetValues.length > 0, short(ex));
+                    check(label + ': Zielwerte sind Zahlen', (ex.targetValues || []).every(Number.isFinite), short(ex.targetValues));
+                } else {
+                    checkTask(label, ex, { textKey: 'question', requireInteger: !DECIMAL_OK.includes(name), TMNumber });
+                    if (ex.type === 'expression') {
+                        check(label + ': hat Rechenausdruck', typeof ex.expression === 'string' && ex.expression.length > 0, short(ex));
+                    }
+                }
+            }
+        });
+    });
+    console.log('  ' + names.length + ' Generatoren, ' + Object.values(counts).reduce((a, b) => a + b, 0) + ' Aufgaben erzeugt');
+
+    // Aufgabensätze für alle Themen
+    const topics = ['mixed', 'addition', 'multiplication', 'conversions', 'geometry', 'advanced', 'wordProblems', 'challenge', 'boss', 'testPrep', 'testPrepPractice'];
+    ['leicht', 'mittel', 'schwer'].forEach(level => {
+        state.currentDifficulty = level;
+        topics.forEach(topic => {
+            let set;
+            try { set = ctx.generateExerciseSet(topic, 10); } catch (e) { check('Aufgabensatz ' + topic + ' [' + level + ']', false, e.message); return; }
+            check('Aufgabensatz ' + topic + ' [' + level + '] ist nicht leer', Array.isArray(set) && set.length > 0, short(set));
+        });
+    });
+    // Jeder Generator aus den Pools existiert
+    const pools = evalIn(ctx, 'topicDifficultyPools');
+    const diffPools = evalIn(ctx, 'difficultyPools');
+    const referenced = new Set();
+    Object.values(pools).forEach(p => Object.values(p).forEach(list => list.forEach(n => referenced.add(n))));
+    Object.values(diffPools).forEach(list => list.forEach(n => referenced.add(n)));
+    referenced.forEach(n => check('Pool-Eintrag "' + n + '" hat einen Generator', typeof gens[n] === 'function'));
+}
+
+// ---------- 3. + 4. Erkundungs-Abenteuer ----------
+const WORLDS = [
+    { name: 'Dschungel', files: ['jungle-data.js'], prefix: 'J_', start: 'lager', startScene: 'ruine' },
+    { name: 'Gebirge', files: ['mountain-data.js'], prefix: 'M_', start: 'crash', startScene: 'gipfel' },
+    { name: 'Weltraum', files: ['space-data.js'], prefix: 'S_', start: 'start', startScene: 'planet' },
+    { name: 'Museum', files: ['museum-data.js', 'museum-scenes.js'], prefix: 'MU_', start: null, startScene: null }
+];
+WORLDS.forEach(w => {
+    section('Abenteuer: ' + w.name);
+    const ctx = makeContext();
+    load(ctx, 'number-input.js', ...w.files);
+    const TMNumber = ctx.TMNumber;
+    const CH = ctx[w.prefix + 'CHALLENGES'];
+    const LOC = ctx[w.prefix + 'LOCATIONS'];
+    const ITEMS = ctx[w.prefix + 'ITEMS'];
+    const SCENES = ctx[w.prefix + 'SCENES'];
+
+    Object.keys(CH).forEach(name => {
+        for (let i = 0; i < RUNS; i++) {
+            let t;
+            try { t = CH[name](); } catch (e) { check(w.name + '/' + name + ': läuft ohne Fehler', false, e.message); break; }
+            // Im Weltraum gibt es bewusst Kommazahlen (z. B. π).
+            checkTask(w.name + '/' + name, t, { requireInteger: w.prefix !== 'S_', TMNumber });
+        }
+    });
+
+    // Ortskarte
+    const locKeys = Object.keys(LOC);
+    if (w.start) check(w.name + ': Startort "' + w.start + '" existiert', !!LOC[w.start]);
+    if (w.startScene && SCENES) check(w.name + ': Startbild "' + w.startScene + '" existiert', typeof SCENES[w.startScene] === 'function');
+    const challengeRefs = [];
+    locKeys.forEach(k => {
+        const l = LOC[k];
+        if (SCENES && l.scene) check(w.name + '/' + k + ': Bild "' + l.scene + '" existiert', typeof SCENES[l.scene] === 'function');
+        (l.exits || []).forEach(e => {
+            check(w.name + '/' + k + ': Weg nach "' + e.to + '" führt zu einem Ort', !!LOC[e.to]);
+            (e.requires || []).forEach(r => check(w.name + '/' + k + ': benötigter Gegenstand "' + r + '" existiert', !!(ITEMS && ITEMS[r])));
+            if (e.challenge) challengeRefs.push([k, e.challenge]);
+        });
+        (l.items || []).forEach(it => {
+            check(w.name + '/' + k + ': Gegenstand "' + it.id + '" existiert', !!(ITEMS && ITEMS[it.id]));
+            (it.requires || []).forEach(r => check(w.name + '/' + k + ': benötigter Gegenstand "' + r + '" existiert', !!(ITEMS && ITEMS[r])));
+            if (it.challenge) challengeRefs.push([k, it.challenge]);
+        });
+        if (l.challenge && typeof l.challenge === 'string') challengeRefs.push([k, l.challenge]);
+    });
+    challengeRefs.forEach(([k, c]) => check(w.name + '/' + k + ': Rätsel "' + c + '" existiert', typeof CH[c] === 'function'));
+
+    if (w.start) {
+        // Ziele müssen erreichbar sein (Gegenstände, die man unterwegs findet, öffnen Wege).
+        const goals = locKeys.filter(k => LOC[k].goal);
+        check(w.name + ': hat mindestens ein Ziel', goals.length > 0);
+        const visited = new Set([w.start]);
+        const inv = new Set();
+        let changed = true;
+        while (changed) {
+            changed = false;
+            visited.forEach(k => {
+                (LOC[k].items || []).forEach(it => {
+                    if (!inv.has(it.id) && (it.requires || []).every(r => inv.has(r))) { inv.add(it.id); changed = true; }
+                });
+                (LOC[k].exits || []).forEach(e => {
+                    if (!visited.has(e.to) && LOC[e.to] && (e.requires || []).every(r => inv.has(r))) { visited.add(e.to); changed = true; }
+                });
+            });
+        }
+        goals.forEach(g => check(w.name + ': Ziel "' + g + '" ist erreichbar', visited.has(g)));
+    }
+});
+
+// ---------- 3. Geschichten-Abenteuer ----------
+function storyChallenges(label, scenes, TMNumber) {
+    Object.keys(scenes).forEach(sceneId => {
+        (scenes[sceneId].steps || []).forEach((step, i) => {
+            if (typeof step.challenge !== 'function') return;
+            for (let r = 0; r < RUNS; r++) {
+                let t;
+                try { t = step.challenge(); } catch (e) { check(label + '/' + sceneId + '#' + i + ': läuft ohne Fehler', false, e.message); break; }
+                checkTask(label + '/' + sceneId + '#' + i, t, { requireInteger: false, TMNumber });
+            }
+        });
+    });
+}
+section('Abenteuer: Schatz der Zahleninsel');
+{
+    const ctx = makeContext();
+    load(ctx, 'number-input.js', 'teachmath-common.js', 'adventure.js');
+    storyChallenges('Schatzinsel', evalIn(ctx, 'adventure').scenes, ctx.TMNumber);
+}
+section('Abenteuer: Rätsel der Bachglocke');
+{
+    const ctx = makeContext();
+    load(ctx, 'number-input.js', 'teachmath-common.js', 'forest-adventure.js');
+    storyChallenges('Bachglocke', evalIn(ctx, 'forestAdventure').scenes, ctx.TMNumber);
+}
+section('Abenteuer: Klassenarbeits-Schloss');
+{
+    const ctx = makeContext();
+    load(ctx, 'number-input.js', 'teachmath-common.js', 'classwork-adventure.js');
+    const rooms = evalIn(ctx, 'rooms');
+    rooms.forEach((room, i) => {
+        for (let r = 0; r < RUNS; r++) {
+            const t = room.createTask();
+            if (t.type && t.type !== 'input' && typeof t.answer !== 'number') continue; // Zahlenstrahl/Auswahl
+            checkTask('Schloss/' + (room.title || i), t, { textKey: 'question', requireInteger: false, TMNumber: ctx.TMNumber });
+        }
+    });
+}
+
+// ---------- 5. Speicher-Verzeichnis ----------
+section('Speicher-Verzeichnis (teachmath-common.js)');
+{
+    const ctx = makeContext();
+    load(ctx, 'teachmath-common.js');
+    const TM = ctx.TeachMath;
+    const used = new Set();
+    fs.readdirSync(ROOT).filter(f => /\.(js|html)$/.test(f)).forEach(f => {
+        const src = fs.readFileSync(path.join(ROOT, f), 'utf8');
+        const re = /localStorage\.(?:getItem|setItem|removeItem)\(\s*['"]([^'"]+)['"]/g;
+        let m;
+        while ((m = re.exec(src))) used.add(m[1]);
+    });
+    // Schlüssel der Engine: <key>_save/_hs/_exits
+    const engineWorlds = ['jungle', 'mountain', 'space'];
+    engineWorlds.forEach(w => ['_save', '_hs', '_exits'].forEach(s => used.add(w + s)));
+    const known = new Set(TM.allKeys());
+    used.forEach(k => check('Schlüssel "' + k + '" ist in teachmath-common.js eingetragen', known.has(k)));
+
+    known.forEach(k => ctx.localStorage.setItem(k, '1'));
+    TM.resetAll();
+    check('resetAll() löscht alle Schlüssel', ctx.localStorage._store.size === 0, [...ctx.localStorage._store.keys()].join(', '));
+    check('recordAdventureWin() zählt hoch', TM.recordAdventureWin() === 1 && TM.recordAdventureWin() === 2);
+}
+
+// ---------- Ergebnis ----------
+console.log('\n' + '─'.repeat(60));
+if (failures.length) {
+    // Gleiche Fehler zusammenfassen
+    const grouped = new Map();
+    failures.forEach(f => {
+        const key = f.split(' → ')[0];
+        if (!grouped.has(key)) grouped.set(key, { n: 0, example: f });
+        grouped.get(key).n++;
+    });
+    console.log('❌ ' + failures.length + ' Prüfungen fehlgeschlagen (' + grouped.size + ' verschiedene):\n');
+    grouped.forEach(g => console.log('  • ' + g.example + (g.n > 1 ? '  (' + g.n + '×)' : '')));
+    console.log('\n✅ ' + passed + ' bestanden');
+    process.exit(1);
+}
+console.log('✅ Alle ' + passed + ' Prüfungen bestanden');

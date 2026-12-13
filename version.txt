@@ -1,1 +1,1 @@
-Version 2.1 - Build 2026-10-08 19:50 - Bugfixes Sachaufgabe, Punkt vor Strich, Überschlag
+Version 2.2 - Build 2026-12-13 - Zahleneingabe mit Tausenderpunkten, gemeinsame Abenteuer-Engine, vollständiger Reset, Tests
