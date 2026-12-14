@@ -16,6 +16,8 @@ Alle Daten bleiben im Browser (`localStorage`).
 
 - **Training** – Grundrechenarten, Rechenregeln, Größen, Geometrie, Sachaufgaben, Knobelaufgaben,
   Klassenarbeit 1 und 2 üben und Boss-Kampf. Alle Aufgabentypen: [AUFGABENTYPEN.md](AUFGABENTYPEN.md)
+- **Lernhilfen** – Geometrie erklärt; **Größen & Maßstab erklärt** (`groessen-erklaert.html`): Einheiten-Treppen,
+  Vorstellungshilfen, Fallen, Modellauto/Landkarte, Treppen-Umrechner, Modell-Rechner und Quiz
 - **Erfolge** – Level, Streak, Serien, Themen-Erfolge, Abenteuer-Erfolge
 - **Abenteuer** – Schatz der Zahleninsel, Rätsel der Bachglocke, Klassenarbeits-Schloss,
   Zahlendschungel, Zahlengebirge, Weltraum, Nachts im Museum
@@ -33,6 +35,8 @@ Größen mit Einheiten: `23 m 38 cm`, `2,5 kg`, `1 h 20 min`; Uhrzeiten: `17:12`
 | `settings.html` | Einstellungen, Bestenlisten, Zurücksetzen |
 | `number-input.js` | **gemeinsam:** Eingaben lesen – Zahlen in deutscher Schreibweise, Größen mit Einheiten (`23 m 38 cm`), Uhrzeiten (`TMNumber`) |
 | `ka2-aufgaben.js` | Aufgaben „Vorbereitung Klassenarbeit 2“ (Größen und Maßstab) |
+| `groessen-erklaert.*` | Lernseite „Größen & Maßstab erklärt“ (Seite, Stil, Rechner und Quiz) |
+| `groessen-logik.js` | Rechenlogik der Lernseite: Umrechnungsschritte, Maßstab, Schreibweise „4 m 50 cm“ |
 | `teachmath-common.js` | **gemeinsam:** alle Speicherschlüssel, Abenteuer-Siege zählen, Zurücksetzen (`TeachMath`) |
 | `explore-engine.js` | **gemeinsam:** Spiel-Engine für Dschungel, Gebirge und Weltraum |
 | `jungle.*`, `mountain.*`, `space.*` | je Welt: Seite, Farben (`.css`), Daten (`-data.js`) und kurze Konfiguration (`.js`) |
@@ -75,8 +79,11 @@ Geprüft wird u. a.:
   Auswahlmöglichkeit, und die richtige Lösung – deutsch eingetippt – wird akzeptiert
 - alle Aufgaben „Klassenarbeit 2“: Lösung passt zum Wert, reine Umrechnungen werden nachgerechnet,
   Ordnungsaufgaben werden nachsortiert, nicht umgerechnete Antworten werden abgelehnt
+- die Lernseite „Größen & Maßstab“: jede Umrechnung auf den Treppen, alle Beispiele und Quiz-Lösungen
 - jedes Rätsel aller Abenteuer
 - die Ortskarten: Wege, Gegenstände und Rätsel existieren, alle Ziele sind erreichbar
 - jeder verwendete Speicherschlüssel ist in `teachmath-common.js` eingetragen
 
 Benötigt nur Node.js (ab Version 18).
+
+Ein Training lässt sich direkt per Link starten: `index.html#ueben-ka2`, `index.html#ueben-conversions` usw.

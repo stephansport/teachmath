@@ -173,6 +173,13 @@
                     <div class="topic-progress" style="background: #0891b2; color: #fff;">Zusätzliche Übung</div>
                 </div>
 
+                <div class="topic-card" id="groessen-tutorial-card" style="border: 3px solid #ea580c; background: linear-gradient(135deg, #fffbeb 0%, #fde68a 100%); cursor: pointer;">
+                    <div class="topic-icon">🚗</div>
+                    <h3 style="color: #9a3412;">Größen &amp; Maßstab erklärt</h3>
+                    <p style="color: #92400e;">Einheiten umrechnen mit der Treppe, Modellauto, Landkarte – mit Rechnern und Quiz</p>
+                    <div class="topic-progress" style="background: #ea580c; color: #fff;">Lernhilfe</div>
+                </div>
+
                 <div class="topic-card" data-topic="ka2" style="border: 3px solid #c2410c; background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);">
                     <div class="topic-icon">📏</div>
                     <h3>Vorbereitung Klassenarbeit 2</h3>
@@ -336,6 +343,9 @@
         });
         document.getElementById('jungle-card').addEventListener('click', () => {
             window.location.href = 'jungle.html';
+        });
+        document.getElementById('groessen-tutorial-card').addEventListener('click', () => {
+            window.location.href = 'groessen-erklaert.html';
         });
         document.getElementById('geometry-tutorial-card').addEventListener('click', () => {
             const target = document.getElementById('geometry-module');

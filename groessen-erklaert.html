@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TeachMath – Größen &amp; Maßstab erklärt</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="groessen-erklaert.css">
+</head>
+<body>
+<div class="ge-container">
+
+    <header class="ge-header">
+        <div>
+            <h1>📏 Größen &amp; Maßstab – einfach erklärt</h1>
+            <p>Umrechnen von Längen, Gewichten, Zeiten und Geld – und Rechnen mit Maßstäben</p>
+        </div>
+        <a class="ge-back" href="index.html">← Zurück</a>
+    </header>
+
+    <nav class="ge-nav" aria-label="Kapitel">
+        <a href="#regel">🪜 Die Treppe</a>
+        <a href="#laenge">📏 Länge</a>
+        <a href="#gewicht">⚖️ Gewicht</a>
+        <a href="#zeit">⏰ Zeit</a>
+        <a href="#geld">💶 Geld</a>
+        <a href="#komma">🔢 Komma</a>
+        <a href="#rechnen">➕ Rechnen</a>
+        <a href="#massstab">🚗 Maßstab</a>
+        <a href="#quiz">✅ Teste dich</a>
+    </nav>
+
+    <!-- ===== Was ist eine Größe? ===== -->
+    <section class="ge-card" id="groesse">
+        <h2>Was ist eine Größe?</h2>
+        <p>Eine Größe besteht immer aus <b>Zahl</b> und <b>Einheit</b>:</p>
+        <div class="ge-size-demo"><span class="ge-num">140</span><span class="ge-unit">cm</span></div>
+        <p>Ohne Einheit weiß niemand, was gemeint ist. „Ich bin 140 groß“ – 140 <i>was</i>?
+            140 cm ist ein Kind. 140 m wäre so hoch wie ein Hochhaus mit über 40 Stockwerken! 🏢</p>
+        <div class="ge-tip">💡 Schreib deshalb bei jedem Ergebnis die Einheit dazu.</div>
+    </section>
+
+    <!-- ===== Die goldene Regel ===== -->
+    <section class="ge-card" id="regel">
+        <h2>🪜 Die goldene Regel: die Einheiten-Treppe</h2>
+        <p>Stell dir die Einheiten wie eine Treppe vor. Oben steht die <b>große</b> Einheit, unten die <b>kleine</b>.</p>
+        <div class="ge-rule-grid">
+            <div class="ge-rule down">
+                <div class="ge-rule-icon">⬇️</div>
+                <b>Treppe runter</b> (zur kleineren Einheit)<br>→ <b>mal</b> rechnen
+                <div class="ge-rule-ex">1 m = 100 cm</div>
+            </div>
+            <div class="ge-rule up">
+                <div class="ge-rule-icon">⬆️</div>
+                <b>Treppe rauf</b> (zur größeren Einheit)<br>→ <b>geteilt</b> rechnen
+                <div class="ge-rule-ex">300 cm = 3 m</div>
+            </div>
+        </div>
+        <div class="ge-merke">
+            <b>Merksatz:</b> Kleine Einheit → große Zahl. Große Einheit → kleine Zahl.<br>
+            <span>Warum? In 1 Meter passen 100 Zentimeter-Stückchen. Wenn die Stückchen kleiner sind, brauchst du mehr davon.</span>
+        </div>
+    </section>
+
+    <!-- ===== Länge ===== -->
+    <section class="ge-card" id="laenge">
+        <h2>📏 Länge</h2>
+        <div class="ge-ladder" data-kind="length"></div>
+        <p class="ge-small">Achtung: Von km zu m ist die Umrechnungszahl <b>1000</b>, danach immer <b>10</b>.</p>
+
+        <h3>So kannst du dir die Längen vorstellen</h3>
+        <div class="ge-feel">
+            <div><span>1 mm</span>etwa so dick wie eine Bankkarte 💳</div>
+            <div><span>1 cm</span>so breit wie der Nagel deines Zeigefingers 💅</div>
+            <div><span>1 dm</span>ungefähr eine Handbreite eines Erwachsenen ✋</div>
+            <div><span>1 m</span>ein großer Schritt 🚶</div>
+            <div><span>1 km</span>etwa 12 Minuten zu Fuß – oder 2½ Runden auf dem Sportplatz 🏃</div>
+        </div>
+
+        <h3>Beispiele</h3>
+        <div class="ge-example">
+            <div class="ge-ex-title">🏅 Ein Marathon ist 42 km 195 m lang. Wie viele Meter sind das?</div>
+            <ol>
+                <li>Treppe runter von km zu m → mal 1000: <code>42 km = 42 · 1000 m = 42 000 m</code></li>
+                <li>Die 195 m dazu: <code>42 000 m + 195 m = 42 195 m</code></li>
+            </ol>
+        </div>
+        <div class="ge-example">
+            <div class="ge-ex-title">⚽ Ein Fußballfeld ist 105 m lang. Wie viele Zentimeter sind das?</div>
+            <ol>
+                <li>m → dm → cm: zwei Stufen runter, also <code>· 10 · 10 = · 100</code></li>
+                <li><code>105 m = 105 · 100 cm = 10 500 cm</code></li>
+            </ol>
+        </div>
+        <div class="ge-example">
+            <div class="ge-ex-title">🎒 Dein Schulweg ist 2500 m lang. Wie viele Kilometer sind das?</div>
+            <ol>
+                <li>Treppe rauf von m zu km → geteilt durch 1000</li>
+                <li><code>2500 m = 2 km 500 m = 2,5 km</code></li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- ===== Gewicht ===== -->
+    <section class="ge-card" id="gewicht">
+        <h2>⚖️ Gewicht</h2>
+        <div class="ge-ladder" data-kind="mass"></div>
+        <p class="ge-small">Beim Gewicht ist es leicht: Die Umrechnungszahl ist <b>immer 1000</b>.</p>
+
+        <h3>So kannst du dir die Gewichte vorstellen</h3>
+        <div class="ge-feel">
+            <div><span>1 mg</span>eine Ameise wiegt nur wenige Milligramm 🐜</div>
+            <div><span>1 g</span>eine Büroklammer 📎</div>
+            <div><span>100 g</span>eine Tafel Schokolade 🍫</div>
+            <div><span>1 kg</span>eine Packung Zucker oder 1 Liter Wasser 🧃</div>
+            <div><span>1 t</span>ein kleines Auto 🚗 – ein Elefant wiegt etwa 5 t 🐘</div>
+        </div>
+
+        <h3>Beispiele</h3>
+        <div class="ge-example">
+            <div class="ge-ex-title">🐄 Eine Kuh wiegt 600 kg. Wie viele Tafeln Schokolade (je 100 g) wiegen so viel?</div>
+            <ol>
+                <li>Erst gleiche Einheit: <code>600 kg = 600 · 1000 g = 600 000 g</code></li>
+                <li>Dann teilen: <code>600 000 g : 100 g = 6000</code> → <b>6000 Tafeln</b></li>
+            </ol>
+        </div>
+        <div class="ge-example">
+            <div class="ge-ex-title">🍎 Ein Korb Äpfel wiegt 2512 g. Wie viel Kilogramm sind das?</div>
+            <ol>
+                <li>Treppe rauf von g zu kg → geteilt durch 1000</li>
+                <li><code>2512 g = 2 kg 512 g = 2,512 kg</code></li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- ===== Zeit ===== -->
+    <section class="ge-card" id="zeit">
+        <h2>⏰ Zeit</h2>
+        <div class="ge-ladder" data-kind="time"></div>
+        <div class="ge-warn">⚠️ <b>Achtung, Falle!</b> Bei der Zeit gibt es <b>keine</b> 10er-Schritte, sondern 60 und 24.
+            Deshalb ist <b>1,5 h nicht 1 h 50 min</b>, sondern 1 h <b>30</b> min – eine halbe Stunde hat 30 Minuten.</div>
+
+        <h3>So kannst du dir die Zeiten vorstellen</h3>
+        <div class="ge-feel">
+            <div><span>1 s</span>dein Herz schlägt etwa einmal ❤️</div>
+            <div><span>1 min</span>Zähneputzen dauert 2–3 Minuten 🪥</div>
+            <div><span>1 h</span>etwas weniger als ein Fußballspiel (90 min) ⚽</div>
+            <div><span>1 d</span>ein ganzer Tag mit Nacht: 24 Stunden 🌍</div>
+        </div>
+
+        <h3>Beispiele</h3>
+        <div class="ge-example">
+            <div class="ge-ex-title">⚽ Ein Fußballspiel dauert 90 min. Wie viele Stunden sind das?</div>
+            <ol>
+                <li>60 min sind 1 h. Es bleiben <code>90 − 60 = 30 min</code></li>
+                <li><code>90 min = 1 h 30 min</code> (also eineinhalb Stunden)</li>
+            </ol>
+        </div>
+        <div class="ge-example">
+            <div class="ge-ex-title">🚌 Der Bus fährt um 7:48 Uhr ab und braucht 23 Minuten. Wann kommt er an?</div>
+            <p class="ge-trick">Trick: <b>Erst bis zur vollen Stunde springen!</b></p>
+            <div class="ge-hops">
+                <span class="ge-time">7:48</span><span class="ge-hop">+ 12 min</span><span class="ge-time">8:00</span><span class="ge-hop">+ 11 min</span><span class="ge-time ge-time-goal">8:11</span>
+            </div>
+            <p class="ge-small">12 min + 11 min = 23 min ✔️ – der Bus kommt um <b>8:11 Uhr</b> an.</p>
+        </div>
+        <div class="ge-example">
+            <div class="ge-ex-title">😴 Jens schläft um 20:20 Uhr ein, der Wecker klingelt um 6:30 Uhr. Wie lange schläft er?</div>
+            <div class="ge-hops">
+                <span class="ge-time">20:20</span><span class="ge-hop">+ 40 min</span><span class="ge-time">21:00</span><span class="ge-hop">+ 3 h</span><span class="ge-time">0:00</span><span class="ge-hop">+ 6 h 30 min</span><span class="ge-time ge-time-goal">6:30</span>
+            </div>
+            <p class="ge-small">Zusammen: 40 min + 3 h + 6 h 30 min = 9 h 70 min = <b>10 h 10 min</b>.</p>
+        </div>
+    </section>
+
+    <!-- ===== Geld ===== -->
+    <section class="ge-card" id="geld">
+        <h2>💶 Geld</h2>
+        <div class="ge-ladder" data-kind="money"></div>
+        <p>Bei Euro stehen nach dem Komma <b>immer zwei Stellen</b> – das sind die Cent.</p>
+        <div class="ge-example">
+            <div class="ge-ex-title">🛒 3,20 € = ? ct</div>
+            <ol>
+                <li>Treppe runter → mal 100: <code>3,20 € = 320 ct</code></li>
+            </ol>
+        </div>
+        <div class="ge-example">
+            <div class="ge-ex-title">🍦 12 Kugeln Eis kosten je 99 ct. Wie viel Euro sind das?</div>
+            <ol>
+                <li><code>12 · 99 ct = 1188 ct</code></li>
+                <li>Treppe rauf → geteilt durch 100: <code>1188 ct = 11,88 €</code></li>
+            </ol>
+        </div>
+        <div class="ge-warn">⚠️ <b>Falle:</b> 5,5 € bedeutet 5,<b>50</b> € = 550 ct – und nicht 505 ct!</div>
+    </section>
+
+    <!-- ===== Kommaschreibweise ===== -->
+    <section class="ge-card" id="komma">
+        <h2>🔢 Kommazahlen bei Größen</h2>
+        <p>Das Komma trennt die <b>große</b> Einheit von der <b>kleinen</b>. Wie viele Stellen nach dem Komma kommen,
+            hängt von der Umrechnungszahl ab:</p>
+        <div class="ge-table-wrap">
+            <table class="ge-table">
+                <tr><th>Umrechnungszahl</th><th>Stellen nach dem Komma</th><th>Beispiel</th></tr>
+                <tr><td>1 m = 100 cm</td><td><b>2</b> Stellen</td><td>2,15 m = 2 m 15 cm</td></tr>
+                <tr><td>1 km = 1000 m</td><td><b>3</b> Stellen</td><td>3,308 km = 3 km 308 m</td></tr>
+                <tr><td>1 kg = 1000 g</td><td><b>3</b> Stellen</td><td>2,512 kg = 2 kg 512 g</td></tr>
+                <tr><td>1 € = 100 ct</td><td><b>2</b> Stellen</td><td>4,05 € = 4 € 5 ct</td></tr>
+            </table>
+        </div>
+
+        <h3>Die Stellenwerttafel hilft</h3>
+        <div class="ge-table-wrap">
+            <table class="ge-table ge-place">
+                <tr><th>km</th><th colspan="3">m</th><th>Ergebnis</th></tr>
+                <tr><td>2</td><td>5</td><td>0</td><td>0</td><td>2,5 km = 2 km <b>500</b> m</td></tr>
+                <tr><td>3</td><td>3</td><td>0</td><td>8</td><td>3,308 km = 3 km 308 m</td></tr>
+            </table>
+        </div>
+        <div class="ge-warn">⚠️ <b>Falle:</b> 2,5 km sind <b>nicht</b> 2 km 5 m! Füll die fehlenden Stellen mit Nullen auf:
+            2,5 km = 2,<b>500</b> km = 2 km 500 m.</div>
+    </section>
+
+    <!-- ===== Rechnen mit Größen ===== -->
+    <section class="ge-card" id="rechnen">
+        <h2>➕ Rechnen mit Größen</h2>
+        <div class="ge-merke"><b>Regel:</b> Erst alles in <b>dieselbe Einheit</b> umwandeln – dann rechnen.</div>
+        <div class="ge-example">
+            <div class="ge-ex-title">📐 12 m 50 cm + 380 dm − 657 cm = ?</div>
+            <ol>
+                <li>Alles in cm: <code>12 m 50 cm = 1250 cm</code>, <code>380 dm = 3800 cm</code></li>
+                <li>Rechnen: <code>1250 cm + 3800 cm − 657 cm = 4393 cm</code></li>
+                <li>Schöner geschrieben: <code>4393 cm = 43 m 93 cm</code></li>
+            </ol>
+        </div>
+        <div class="ge-example">
+            <div class="ge-ex-title">🎀 Ein 72 m langes Band wird in 40 gleich lange Stücke geschnitten. Wie lang ist ein Stück?</div>
+            <p class="ge-trick">Trick: <b>Wenn das Teilen nicht aufgeht, wechsle in eine kleinere Einheit.</b></p>
+            <ol>
+                <li><code>72 m = 72 000 mm</code></li>
+                <li><code>72 000 mm : 40 = 1800 mm</code></li>
+                <li><code>1800 mm = 1 m 80 cm</code></li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- ===== Umrechner ===== -->
+    <section class="ge-card ge-tool" id="umrechner">
+        <h2>🧮 Probier es aus: der Treppen-Umrechner</h2>
+        <p>Gib eine Größe ein und wähle die Zieleinheit. Du siehst jeden Schritt auf der Treppe.</p>
+        <div class="ge-form">
+            <input id="conv-value" type="text" inputmode="decimal" value="3" aria-label="Zahl">
+            <select id="conv-from" aria-label="Von Einheit"></select>
+            <span class="ge-arrow">→</span>
+            <select id="conv-to" aria-label="In Einheit"></select>
+        </div>
+        <div id="conv-result" class="ge-result" aria-live="polite"></div>
+    </section>
+
+    <!-- ===== Maßstab ===== -->
+    <section class="ge-card" id="massstab">
+        <h2>🚗 Maßstab</h2>
+        <p>Modelle, Karten und Bilder zeigen Dinge <b>kleiner</b> (oder größer) als in Wirklichkeit.
+            Der <b>Maßstab</b> sagt dir, um wie viel.</p>
+
+        <div class="ge-rule-grid">
+            <div class="ge-rule">
+                <div class="ge-rule-icon">🔍➖</div>
+                <b>1 : 18</b> – Verkleinerung<br>
+                1 cm am Modell sind <b>18 cm</b> in Wirklichkeit.
+            </div>
+            <div class="ge-rule">
+                <div class="ge-rule-icon">🔍➕</div>
+                <b>10 : 1</b> – Vergrößerung<br>
+                10 cm im Bild sind <b>1 cm</b> in Wirklichkeit.
+            </div>
+        </div>
+        <div class="ge-merke"><b>Merke:</b> Bei 1 : … ist das Modell kleiner, bei … : 1 ist das Bild größer als in echt.</div>
+
+        <h3>Die drei Aufgaben-Typen</h3>
+        <div class="ge-table-wrap">
+            <table class="ge-table">
+                <tr><th>Gesucht</th><th>Rechnung bei 1 : x</th></tr>
+                <tr><td>🌍 Wirklichkeit</td><td>Modell <b>· x</b></td></tr>
+                <tr><td>🧸 Modell</td><td>Wirklichkeit <b>: x</b> (vorher in cm umrechnen!)</td></tr>
+                <tr><td>🔎 Maßstab</td><td>Wirklichkeit <b>:</b> Modell → 1 : Ergebnis (beide in derselben Einheit!)</td></tr>
+            </table>
+        </div>
+
+        <h3>Beispiele</h3>
+        <div class="ge-example">
+            <div class="ge-ex-title">🏎️ Ein Modellauto im Maßstab 1 : 18 ist 25 cm lang. Wie lang ist das echte Auto?</div>
+            <ol>
+                <li>1 cm am Modell sind 18 cm in echt → <b>mal 18</b>: <code>25 cm · 18 = 450 cm</code></li>
+                <li>Schöner geschrieben: <code>450 cm = 4 m 50 cm</code> – so lang wie ein echtes Familienauto ✔️</li>
+            </ol>
+            <div class="ge-cars" id="car-example"></div>
+        </div>
+        <div class="ge-example">
+            <div class="ge-ex-title">🚂 Eine Modelleisenbahn hat den Maßstab 1 : 87. Die Lok ist 20 cm lang. Wie lang ist die echte Lok?</div>
+            <ol>
+                <li><code>20 cm · 87 = 1740 cm</code></li>
+                <li><code>1740 cm = 17 m 40 cm</code> – fast so lang wie vier Autos hintereinander!</li>
+            </ol>
+        </div>
+        <div class="ge-example">
+            <div class="ge-ex-title">🗼 Der Eiffelturm ist rund 330 m hoch. Wie groß ist ein Modell im Maßstab 1 : 1000?</div>
+            <ol>
+                <li>Erst in cm umrechnen: <code>330 m = 33 000 cm</code></li>
+                <li>Wirklichkeit → Modell: <b>geteilt</b>: <code>33 000 cm : 1000 = 33 cm</code></li>
+            </ol>
+        </div>
+        <div class="ge-example">
+            <div class="ge-ex-title">🗺️ Auf einer Wanderkarte (1 : 25 000) ist der Weg 4 cm lang. Wie weit musst du laufen?</div>
+            <ol>
+                <li><code>4 cm · 25 000 = 100 000 cm</code></li>
+                <li>Nullen-Trick: cm → m: <b>2 Nullen</b> streichen → <code>1000 m</code>; m → km: <b>3 Nullen</b> streichen → <code>1 km</code></li>
+            </ol>
+        </div>
+        <div class="ge-example">
+            <div class="ge-ex-title">🔎 Ein echtes Auto ist 4 m lang, das Spielzeugauto 10 cm. Welcher Maßstab ist das?</div>
+            <ol>
+                <li>Gleiche Einheit: <code>4 m = 400 cm</code></li>
+                <li>Wirklichkeit : Modell: <code>400 cm : 10 cm = 40</code> → Maßstab <b>1 : 40</b></li>
+            </ol>
+        </div>
+        <div class="ge-example">
+            <div class="ge-ex-title">🐜 Im Biologiebuch ist eine Ameise im Maßstab 10 : 1 abgebildet. Sie ist in echt 5 mm lang. Wie groß ist sie im Buch?</div>
+            <ol>
+                <li>10 : 1 heißt: Das Bild ist 10-mal so groß → <code>5 mm · 10 = 50 mm = 5 cm</code></li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- ===== Modellauto-Rechner ===== -->
+    <section class="ge-card ge-tool" id="modellrechner">
+        <h2>🏎️ Probier es aus: der Modell-Rechner</h2>
+        <div class="ge-form ge-form-wrap">
+            <label>Maßstab
+                <select id="scale-select">
+                    <option value="18">1 : 18 (großes Modellauto)</option>
+                    <option value="24">1 : 24</option>
+                    <option value="43">1 : 43 (Sammlerauto)</option>
+                    <option value="87">1 : 87 (Modelleisenbahn)</option>
+                    <option value="1000">1 : 1000</option>
+                    <option value="25000">1 : 25 000 (Wanderkarte)</option>
+                </select>
+            </label>
+            <label>Richtung
+                <select id="scale-dir">
+                    <option value="toReal">Modell → Wirklichkeit</option>
+                    <option value="toModel">Wirklichkeit → Modell</option>
+                </select>
+            </label>
+            <label>Länge
+                <span class="ge-inline">
+                    <input id="scale-value" type="text" inputmode="decimal" value="25">
+                    <select id="scale-unit"><option>cm</option><option>mm</option><option>m</option><option>km</option></select>
+                </span>
+            </label>
+        </div>
+        <div id="scale-result" class="ge-result" aria-live="polite"></div>
+        <div class="ge-cars" id="car-live"></div>
+    </section>
+
+    <!-- ===== Quiz ===== -->
+    <section class="ge-card" id="quiz">
+        <h2>✅ Teste dich!</h2>
+        <p>Schreib die Antwort ins Feld und drück auf „Prüfen“. Größen darfst du mit Einheit schreiben, z. B. <code>4 m 30 cm</code>.</p>
+        <div id="quiz-list" class="ge-quiz"></div>
+        <div id="quiz-score" class="ge-quiz-score"></div>
+        <div class="ge-cta">
+            <a class="ge-btn" href="index.html#ueben-ka2">📏 Jetzt üben: Klassenarbeit 2</a>
+            <a class="ge-btn ge-btn-light" href="index.html#ueben-conversions">📍 Größen umrechnen üben</a>
+        </div>
+    </section>
+
+</div>
+
+<script src="number-input.js"></script>
+<script src="ka2-aufgaben.js"></script>
+<script src="groessen-logik.js"></script>
+<script src="groessen-erklaert.js"></script>
+</body>
+</html>

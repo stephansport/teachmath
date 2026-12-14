@@ -931,6 +931,19 @@ function init() {
     
     updateUI();
     attachEventListeners();
+    startTrainingFromLink();
+    window.addEventListener('hashchange', startTrainingFromLink);
+}
+
+// Links wie index.html#ueben-ka2 (z. B. von der Lernseite „Größen & Maßstab erklärt“) starten direkt das Training.
+function startTrainingFromLink() {
+    const match = /^#ueben-([a-zA-Z0-9]+)$/.exec(window.location.hash || '');
+    if (!match || !state.username) return;
+    const topic = match[1];
+    const known = topic === 'ka2' || topic === 'mixed' || topicDifficultyPools[topic];
+    if (!known) return;
+    history.replaceState(null, '', window.location.pathname);
+    startTraining(topic);
 }
 
 // Event Listeners

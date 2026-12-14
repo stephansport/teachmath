@@ -297,6 +297,69 @@ section('Klassenarbeit 2: Größen und Maßstab (ka2-aufgaben.js)');
     check('KA2: nach ' + rounds + ' Runden kam jede Aufgabe dran', shownQuestions.size === tasks.length, shownQuestions.size + ' von ' + tasks.length);
 }
 
+// ---------- Lernseite Größen & Maßstab (groessen-logik.js, groessen-erklaert.js) ----------
+section('Lernseite Größen & Maßstab');
+{
+    const ctx = makeContext();
+    load(ctx, 'number-input.js', 'ka2-aufgaben.js', 'groessen-logik.js', 'groessen-erklaert.js');
+    const T = ctx.TMNumber, G = ctx.Groessen;
+
+    // Jede Umrechnung zwischen zwei Einheiten einer Treppe passt zu den Faktoren in number-input.js
+    Object.keys(G.LADDERS).forEach(kind => {
+        const units = G.LADDERS[kind].units;
+        units.forEach((a, i) => {
+            check('Treppe ' + kind + ': Faktor ' + a + ' → ' + (units[i + 1] || '-'),
+                i === units.length - 1 || T.toBase(1, a) === T.toBase(G.LADDERS[kind].factors[i], units[i + 1]));
+            units.forEach(b => {
+                const r = G.conversionSteps(7, a, b);
+                check('Umrechner 7 ' + a + ' → ' + b, r && T.numbersEqual(T.toBase(r.result, b), T.toBase(7, a)), r && r.result);
+            });
+        });
+    });
+    check('Umrechner lehnt verschiedene Größenarten ab', G.conversionSteps(1, 'kg', 'm') === null);
+
+    // Gemischte Schreibweise lässt sich zurücklesen
+    [[4500, 'length', '4 m 50 cm'], [42195000, 'length', '42 km 195 m'], [5400, 'time', '1 h 30 min'],
+     [2512000, 'mass', '2 kg 512 g'], [1188, 'money', '11,88 €'], [100000, 'money', '1000 €']].forEach(([v, kind, expected]) => {
+        const got = G.formatMixed(v, kind);
+        check('formatMixed(' + v + ', ' + kind + ') = ' + expected, got === expected, got);
+        const back = T.parseQuantity(got, kind === 'money' ? '€' : kind === 'length' ? 'mm' : kind === 'mass' ? 'mg' : 's');
+        check('"' + got + '" lässt sich zurücklesen', back && T.numbersEqual(back.value, v), back && back.value);
+    });
+    check('fmt: Schulschreibweise', ['1000', '42\u00a0000', '2,5'].join('|') === [G.fmt(1000), G.fmt(42000), G.fmt(2.5)].join('|'),
+        [G.fmt(1000), G.fmt(42000), G.fmt(2.5)].join('|'));
+
+    // Beispiele von der Seite
+    const s = (cm, l, r, dir) => G.scaleLength(cm, { left: l, right: r }, dir).result;
+    check('Modellauto 1:18, 25 cm → 450 cm', s(25, 1, 18, 'toReal') === 450);
+    check('Lok 1:87, 20 cm → 1740 cm', s(20, 1, 87, 'toReal') === 1740);
+    check('Eiffelturm 33 000 cm, 1:1000 → 33 cm', s(33000, 1, 1000, 'toModel') === 33);
+    check('Wanderkarte 1:25 000, 4 cm → 100 000 cm', s(4, 1, 25000, 'toReal') === 100000);
+    check('Ameise 10:1, 0,5 cm → 5 cm im Bild', s(0.5, 10, 1, 'toModel') === 5);
+    check('Ameise 10:1, 5 cm im Bild → 0,5 cm', s(5, 10, 1, 'toReal') === 0.5);
+    const f = G.findScale(400, 10);
+    check('Maßstab 4 m / 10 cm = 1 : 40', f.left === 1 && f.right === 40, JSON.stringify(f));
+
+    // Quiz: jede Lösung wird akzeptiert, eine falsche nicht
+    const answerOk = evalIn(ctx, 'checkKa2Answer');
+    ctx.GroessenSeite.QUIZ.forEach((item, i) => {
+        const label = 'Quiz ' + (i + 1) + ' (' + item.q + ')';
+        if (item.type === 'number') {
+            check(label + ': Lösung', T.numbersEqual(T.parseNumber(String(item.value)), item.value));
+            return;
+        }
+        const ex = { type: 'quantity', targetUnit: item.unit, value: item.value, anyUnit: !!item.anyUnit };
+        check(label + ': Lösung wird akzeptiert', answerOk(ex, G.fmt(item.value) + ' ' + item.unit) === true);
+        check(label + ': Falsche Antwort wird abgelehnt', answerOk(ex, G.fmt(item.value + 1) + ' ' + item.unit) === false);
+        check(label + ': Erklärung nennt die Lösung', item.why.replace(/\s/g, '').includes(G.fmt(item.value).replace(/\s/g, '')), item.why);
+    });
+    // Quiz-Lösungen nachrechnen
+    const Q = ctx.GroessenSeite.QUIZ;
+    check('Quiz 6: 10 cm · 43 = 430 cm', s(10, 1, 43, 'toReal') === Q[5].value);
+    check('Quiz 7: 6 cm · 50 000 = 3 km', T.numbersEqual(T.toBase(s(6, 1, 50000, 'toReal'), 'cm'), T.toBase(Q[6].value, 'km')));
+    check('Quiz 8: 6000 cm : 30 cm = 200', G.findScale(6000, 30).right === Q[7].value);
+}
+
 // ---------- 3. + 4. Erkundungs-Abenteuer ----------
 const WORLDS = [
     { name: 'Dschungel', files: ['jungle-data.js'], prefix: 'J_', start: 'lager', startScene: 'ruine' },

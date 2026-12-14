@@ -1,0 +1,313 @@
+/* TeachMath – Lernseite „Größen & Maßstab erklärt“ (nutzt die Farben aus styles.css) */
+
+html { scroll-behavior: smooth; }
+
+.ge-container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.ge-header {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 22px 26px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+.ge-header h1 { font-size: 1.6rem; color: var(--primary); }
+.ge-header p { color: var(--text-light); margin-top: 4px; }
+.ge-back {
+    margin-left: auto;
+    white-space: nowrap;
+    color: var(--primary);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+/* Kapitel-Leiste */
+.ge-nav {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 10px;
+    margin-bottom: 16px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 14px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+.ge-nav a {
+    flex: none;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    border: 2px solid var(--border);
+}
+.ge-nav a:hover { border-color: var(--primary); color: var(--primary); }
+
+/* Karten */
+.ge-card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 24px 26px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    line-height: 1.6;
+    scroll-margin-top: 80px;
+}
+.ge-card h2 { font-size: 1.45rem; margin-bottom: 12px; color: var(--text); }
+.ge-card h3 { font-size: 1.1rem; margin: 20px 0 10px; color: var(--primary-dark); }
+.ge-card p { margin-bottom: 10px; }
+.ge-small { font-size: 0.92rem; color: var(--text-light); }
+.ge-tool { border: 3px solid #c7d2fe; }
+
+code {
+    background: #eef2ff;
+    color: #3730a3;
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* Zahl + Einheit */
+.ge-size-demo { display: flex; justify-content: center; gap: 8px; margin: 14px 0; font-size: 2.2rem; font-weight: 800; }
+.ge-num { background: #e0e7ff; color: #3730a3; padding: 4px 16px; border-radius: 12px; }
+.ge-unit { background: #ffedd5; color: #c2410c; padding: 4px 16px; border-radius: 12px; }
+
+/* Hinweis-Kästen */
+.ge-tip, .ge-merke, .ge-warn {
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin: 12px 0;
+}
+.ge-tip { background: #ecfdf5; color: #065f46; }
+.ge-merke { background: #eef2ff; color: #312e81; border-left: 5px solid var(--primary); }
+.ge-merke span { color: var(--text-light); font-size: 0.95rem; }
+.ge-warn { background: #fef3c7; color: #78350f; border-left: 5px solid var(--warning); }
+.ge-warn-inline { color: #92400e; }
+.ge-trick { color: #0f766e; }
+
+/* Regel-Kärtchen */
+.ge-rule-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
+.ge-rule {
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    text-align: center;
+}
+.ge-rule.down { border-color: #86efac; background: #f0fdf4; }
+.ge-rule.up { border-color: #93c5fd; background: #eff6ff; }
+.ge-rule-icon { font-size: 1.8rem; }
+.ge-rule-ex { margin-top: 8px; font-weight: 800; font-size: 1.15rem; }
+
+/* Einheiten-Treppe */
+.ge-ladder {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+    margin: 10px 0 6px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+}
+.ge-step {
+    flex: none;
+    min-width: 78px;
+    margin-top: calc(var(--i) * 22px);
+    padding: 10px 8px;
+    text-align: center;
+    background: linear-gradient(180deg, #6366f1, #4f46e5);
+    color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 3px 0 #3730a3;
+}
+.ge-step b { display: block; font-size: 1.3rem; }
+.ge-step small { font-size: 0.72rem; opacity: 0.9; }
+.ge-step-arrow {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: calc(var(--i) * 22px + 8px);
+    font-size: 0.8rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+.ge-step-arrow .down { color: #15803d; }
+.ge-step-arrow .up { color: #1d4ed8; }
+
+/* Vorstellungshilfen */
+.ge-feel { display: grid; gap: 6px; }
+.ge-feel div {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    background: var(--bg);
+    border-radius: 10px;
+}
+.ge-feel span {
+    flex: none;
+    min-width: 64px;
+    text-align: center;
+    font-weight: 800;
+    color: #c2410c;
+    background: #ffedd5;
+    border-radius: 8px;
+    padding: 2px 8px;
+}
+
+/* Beispiele */
+.ge-example {
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin: 12px 0;
+}
+.ge-ex-title { font-weight: 800; margin-bottom: 8px; }
+.ge-example ol { padding-left: 22px; }
+.ge-example li { margin: 4px 0; }
+
+/* Zeit-Sprünge */
+.ge-hops { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; }
+.ge-time { background: #1e293b; color: #fff; font-weight: 800; padding: 4px 10px; border-radius: 8px; }
+.ge-time-goal { background: var(--success); }
+.ge-hop { color: #0f766e; font-weight: 700; }
+.ge-hop::before { content: '→ '; }
+.ge-hop::after { content: ' →'; }
+
+/* Tabellen */
+.ge-table-wrap { overflow-x: auto; }
+.ge-table { border-collapse: collapse; width: 100%; margin: 8px 0; }
+.ge-table th, .ge-table td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+.ge-table th { background: #eef2ff; }
+.ge-place td:not(:last-child), .ge-place th:not(:last-child) { text-align: center; width: 48px; font-weight: 800; font-size: 1.1rem; }
+
+/* Werkzeuge */
+.ge-form { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.ge-form-wrap { align-items: flex-end; }
+.ge-form label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 0.9rem; }
+.ge-inline { display: flex; gap: 6px; }
+.ge-form input, .ge-form select {
+    padding: 10px 12px;
+    font-size: 1.1rem;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+}
+.ge-form input { width: 130px; }
+.ge-form input:focus, .ge-form select:focus { outline: none; border-color: var(--primary); }
+.ge-arrow { font-size: 1.4rem; font-weight: 800; color: var(--primary); }
+.ge-result {
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 14px 16px;
+    min-height: 60px;
+}
+.ge-result ol { padding-left: 22px; }
+.ge-big { font-size: 1.3rem; margin: 6px 0; }
+.ge-bad { color: var(--error); font-weight: 700; }
+.ge-path { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+.ge-chip { background: var(--primary); color: #fff; font-weight: 800; padding: 4px 12px; border-radius: 8px; }
+.ge-op { font-weight: 800; }
+.ge-op.down { color: #15803d; }
+.ge-op.up { color: #1d4ed8; }
+
+/* Autos */
+.ge-cars { margin-top: 12px; }
+.ge-car-row { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin: 10px 0; }
+.ge-car-box { min-width: 20px; display: flex; align-items: flex-end; }
+.ge-car { display: block; }
+.ge-car-row span { font-weight: 700; color: var(--text-light); }
+
+/* Quiz */
+.ge-quiz { display: grid; gap: 10px; }
+.ge-quiz-item {
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+}
+.ge-quiz-item[data-result="right"] { border-color: #86efac; background: #f0fdf4; }
+.ge-quiz-item[data-result="wrong"] { border-color: #fca5a5; background: #fef2f2; }
+.ge-quiz-q { font-weight: 700; margin-bottom: 8px; display: flex; gap: 10px; align-items: baseline; }
+.ge-quiz-n {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+}
+.ge-quiz-a { display: flex; gap: 8px; flex-wrap: wrap; }
+.ge-quiz-a input {
+    flex: 1;
+    min-width: 160px;
+    padding: 10px 12px;
+    font-size: 1.1rem;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+}
+.ge-quiz-a input:focus { outline: none; border-color: var(--primary); }
+.ge-quiz-fb { margin-top: 6px; font-weight: 600; }
+.ge-quiz-fb.good { color: #047857; }
+.ge-quiz-fb.bad { color: #b91c1c; }
+.ge-quiz-score { margin: 14px 0 4px; font-weight: 800; font-size: 1.1rem; color: var(--primary-dark); }
+
+/* Buttons */
+.ge-btn {
+    display: inline-block;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 12px;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 700;
+    font-size: 1rem;
+    text-decoration: none;
+    cursor: pointer;
+}
+.ge-btn:hover { background: var(--primary-dark); }
+.ge-btn-small { padding: 10px 16px; }
+.ge-btn-light { background: #e0e7ff; color: #3730a3; }
+.ge-btn-light:hover { background: #c7d2fe; }
+.ge-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+
+@media (max-width: 600px) {
+    .ge-container { padding: 12px; }
+    .ge-header { flex-direction: column; align-items: flex-start; padding: 18px; }
+    .ge-header h1 { font-size: 1.3rem; }
+    .ge-back { margin-left: 0; }
+    .ge-card { padding: 18px 16px; }
+    .ge-rule-grid { grid-template-columns: 1fr; }
+    /* Treppe senkrecht: jede Stufe etwas weiter rechts */
+    .ge-ladder { flex-direction: column; gap: 2px; overflow: visible; }
+    .ge-step {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        min-width: 150px;
+        margin-top: 0;
+        margin-left: calc(var(--i) * 22px);
+        padding: 6px 12px;
+        text-align: left;
+    }
+    .ge-step b { display: inline; font-size: 1.15rem; }
+    .ge-step-arrow { flex-direction: row; gap: 12px; margin: 0 0 0 calc(var(--i) * 22px + 28px); font-size: 0.8rem; }
+    .ge-form input { width: 100px; }
+}

@@ -1,1 +1,1 @@
-Version 2.3 - Build 2026-12-13 - Kachel Vorbereitung Klassenarbeit 2 (Größen und Maßstab), Eingabe von Größen und Uhrzeiten
+Version 2.4 - Build 2026-12-14 - Lernseite Größen & Maßstab erklärt (Einheiten-Treppen, Modellauto, Rechner, Quiz)
